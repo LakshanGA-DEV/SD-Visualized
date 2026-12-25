@@ -835,9 +835,13 @@ break
 ### prints
 ### stops with SyntaxError
 ### program 85
-from math import foo
+try:
+    from math import foo
+except ImportError as e:
+    print(type(e).__name__, str(e).split(" (")[0])  # the place in brackets depends on the computer
 ### prints
-### stops with ImportError: cannot import name 'foo' from 'math' (unknown location)
+ImportError cannot import name 'foo' from 'math'
+### stops with no error
 ### program 86
 def fact(n):
     return n * fact(n - 1)
