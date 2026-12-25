@@ -33,3 +33,8 @@ supabase/.temp/
 *.exe
 *.msi
 *.dmg
+
+# files written by the example programs
+/a2.json
+/s2.csv
+/t2.txt
