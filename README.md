@@ -8,7 +8,7 @@
 
 *The screenshots show sample progress. A new visitor starts at zero.*
 
-**[See it in action](docs/screenshots)**: screenshots of the main pages.
+**[Live demo](https://sd-visualizer-beta.vercel.app/)** · **[See it in action](docs/screenshots)**: screenshots of the main pages.
 
 ## What is inside
 
