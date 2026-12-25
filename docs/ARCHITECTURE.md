@@ -5,7 +5,7 @@
 1. **One source per topic.** Code, picture, notes, inputs and output come from one Python file, so they cannot disagree.
 2. **Real output.** What the app shows is what Python 3.13 prints. The tests fail if the built-in engine differs.
 3. **Never freeze.** All Python runs in a Web Worker with a time limit.
-4. **Static.** No server, no account and no external request while you study.
+4. **Static.** No server, no account and no external request while you study. `vite.config.ts` writes a service worker with the list of all files and a content policy into the build.
 
 ## 2. From script to picture
 
@@ -47,6 +47,9 @@ fails = "B"  #? Backend that fails: "nobody"|"B"
 - Code runs in the interpreter only. It never becomes JavaScript, and there is no way from Python to the page, the network or files. `tests/engine.test.ts` tries the usual tricks.
 - Values that arrive in a shared link must be plain data. Calls and operators are refused.
 - It is a subset of Python. An unknown module or feature gives a clear error.
+- `lib.ts` holds library modules that are written in Python themselves, such as `statistics` and `datetime`. They leave no steps in the trace.
+- A program can get a small world: lines for `input()`, files in memory and a start value for `random`. When `input()` finds no more lines, the run ends with a question. The page asks it, adds the answer and runs the program again from the start, which gives the same steps up to that point.
+- `tests/reference/programs.txt` holds 172 programs with the output and the error of CPython. The tests compare the engine with them, and CI compares them with CPython again.
 
 ## 5. Other parts
 
@@ -55,7 +58,12 @@ fails = "B"  #? Backend that fails: "nobody"|"B"
 | `store.ts` | Progress, notes, bookmarks and reviews in the browser, with backup and merge |
 | `content/lessons.ts` | Reads the lesson files and their quizzes |
 | `content/topics.ts` | The 90 topics, modules and priorities |
-| `components/Workspace.tsx` | Player, code, variables, output, measuring and editing |
+| `components/Workspace.tsx` | Player, code, variables, output, questions of `input()` and the guessing game |
+| `engine/explain.ts` | Turns the syntax tree of a line into a sentence |
+| `engine/practice.ts` | Chooses lines that the output depends on, and checks the learner's lines by running the script |
+| `components/Fill.tsx` | The page for missing lines |
+| `lib/studio.ts` | The load test of the Design Studio: one event per arrival, queue and answer. No UI |
+| `content/missions.ts` | The eight tasks with their traffic, goals and budget |
 | `content/labs.ts` | Failure scenarios, benchmark list and projects. `tests/labs.test.ts` checks them against the scripts |
 | `content/capacity.ts` | The arithmetic of the capacity planner, without any UI |
 | `lib/stats.ts` | Every dashboard number, computed from the stored study log |
@@ -70,5 +78,5 @@ fails = "B"  #? Backend that fails: "nobody"|"B"
 
 | Workflow | Steps |
 |---|---|
-| Test, build and deploy | Lint, tests, typecheck, build, dependency audit; all scripts with Python 3.13; deploy when Pages is on |
+| Test, build and deploy | Lint, tests, typecheck, build, dependency audit; all scripts and reference programs with Python 3.13; deploy when Pages is on |
 | Secret guard | Fails if a key, an `.env` file, a program file such as `.exe` or another sensitive file is committed |

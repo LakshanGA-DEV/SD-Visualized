@@ -8,7 +8,7 @@ import { Icon, type IconName } from './icons'
 
 const NAV: { to: string; label: string; icon: IconName; also?: string }[] = [
   { to: '/', label: 'Overview', icon: 'home' }, { to: '/topics', label: 'Topics', icon: 'book', also: '/learn' }, { to: '/simulator', label: 'Simulator', icon: 'route' }, { to: '/evaluations', label: 'Evaluations', icon: 'badge' }, { to: '/benchmarks', label: 'Benchmarks', icon: 'pulse' }, { to: '/failures', label: 'Failure Lab', icon: 'shield' },
-  { to: '/capacity', label: 'Capacity', icon: 'db' }, { to: '/projects', label: 'Projects', icon: 'flask' }, { to: '/reviews', label: 'Reviews', icon: 'lock' }, { to: '/analytics', label: 'Analytics', icon: 'chart' }, { to: '/playground', label: 'Playground', icon: 'code' }, { to: '/settings', label: 'Settings', icon: 'gear' },
+  { to: '/capacity', label: 'Capacity', icon: 'db', also: '/studio' }, { to: '/projects', label: 'Projects', icon: 'flask' }, { to: '/reviews', label: 'Reviews', icon: 'lock' }, { to: '/analytics', label: 'Analytics', icon: 'chart' }, { to: '/playground', label: 'Playground', icon: 'code' }, { to: '/settings', label: 'Settings', icon: 'gear' },
 ]
 function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null)
@@ -29,7 +29,7 @@ function Palette({ open, close }: { open: boolean; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null), nav = useNavigate(), [q, setQ] = useState(''), [k, setK] = useState(0)
   useEffect(() => { const d = ref.current; if (open && !d?.open) { setQ(''); setK(0); d?.showModal() } else if (!open && d?.open) d.close() }, [open])
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = (s: string) => words.every(w => s.toLowerCase().includes(w))
-  const list = [...NAV.filter(n => words.length > 0 && hit(n.label)).map(n => [n.label, n.to, 'page']), ...TOPICS.filter(t => hit(`${t.code} ${t.title} ${t.def}`)).sort((a, b) => +hit(b.title) - +hit(a.title)).map(t => [t.title, `/learn/${t.code}`, t.code])].slice(0, 40)
+  const list = [...[...NAV, { label: 'Design Studio', to: '/studio' }].filter(n => words.length > 0 && hit(n.label)).map(n => [n.label, n.to, 'page']), ...TOPICS.filter(t => hit(`${t.code} ${t.title} ${t.def}`)).sort((a, b) => +hit(b.title) - +hit(a.title)).map(t => [t.title, `/learn/${t.code}`, t.code])].slice(0, 40)
   const go = (to: string) => { close(); nav(to) }
   return (
     <dialog ref={ref} className="palette" aria-label="Search" onClose={close} onClick={e => { if (e.target === ref.current) close() }}>

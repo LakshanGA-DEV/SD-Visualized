@@ -18,3 +18,13 @@ describe('backup', () => {
   it.each(['', '{}', 'null', '[1]', '{"type":"other-app"}', '<html>'])('refuses a foreign file: %j', t => { expect(decodeBackup(t)).toBeNull() })
   it('drops values that make no sense', () => { const d = decodeBackup(JSON.stringify({ type: APP.storage, study: { [A]: { best: 'x', of: -1, due: 'soon', box: 99 }, XX9: { read: true } }, progress: { [A]: [1, 2] }, log: [{ at: 'never' }], marks: [5, 'XX9'], activity: { '2026-01-01': -4 }, notes: { [A]: 7 } }))!; expect(d.study).toEqual({ [A]: {} }); expect([d.progress, d.log, d.marks, d.activity, d.notes]).toEqual([{}, [], [], {}, {}]) })
 })
+describe('saved data', () => {
+  const load = (state: unknown) => { const o = useStore.persist.getOptions(); return o.merge!(state, useStore.getInitialState()) }
+  it('survives damage: nonsense is dropped, the rest is kept', () => {
+    const v = load({ progress: null, study: { [A]: { read: true, best: 'x' }, nope: 3 }, activity: 'x', notes: { [A]: 'mine' }, marks: 7, log: [null, 5], interviews: {}, drafts: null, plan: 4, speed: 'fast', last: 9, mode: 'zzz' })
+    expect(v).toMatchObject({ progress: {}, study: { [A]: { read: true } }, activity: {}, notes: { [A]: 'mine' }, marks: [], log: [], interviews: [], drafts: {}, plan: null, speed: 1, last: null, mode: 'key' })
+    for (const x of [null, undefined, 5, 'x', []]) expect(load(x)).toMatchObject({ study: {}, log: [] })
+  })
+  it('keeps enough history for the monthly numbers', () => { for (let i = 0; i < 600; i++) s().finishQuiz(A, 1, 2); expect(s().log).toHaveLength(600) })
+  it('counts only rounds that were solved without looking', () => { s().finishPractice(A, 3, 1); expect(s().study[A]?.filled).toBeUndefined(); s().finishPractice(A, 3, 0); expect(s().study[A]?.filled).toBe(1); expect(s().log[0]).toMatchObject({ what: 'practice', ok: true, detail: '3 lines filled in' }) })
+})

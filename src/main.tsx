@@ -10,3 +10,6 @@ import { HashRouter } from 'react-router-dom'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><App /></HashRouter></StrictMode>)
+
+// Keeps a copy of the app, so that it opens without a connection. Nothing you write leaves the browser.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined) })

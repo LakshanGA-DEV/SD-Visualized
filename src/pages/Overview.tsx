@@ -7,7 +7,7 @@ import { Donut, Head, Mark, MODULE_LOOK, Tile, Trend } from '../ui/bits'
 import Globe from '../ui/Globe'
 import { Icon, type IconName } from '../ui/icons'
 
-export const KIND: Record<LogItem['what'], [IconName, string]> = { read: ['book', 'Read'], watched: ['play', 'Watched'], quiz: ['badge', 'Quiz'], check: ['check', 'Step'], interview: ['mic', 'Interview'] }
+export const KIND: Record<LogItem['what'], [IconName, string]> = { read: ['book', 'Read'], watched: ['play', 'Watched'], quiz: ['badge', 'Quiz'], check: ['check', 'Step'], interview: ['mic', 'Interview'], practice: ['target', 'Gaps'] }
 export const delta = (now: number, before: number, days: number): [string, boolean | null] => { const c = change(now, before); return c === null ? [now ? `first in ${days} days` : 'no data yet', null] : [`${c > 0 ? '+' : ''}${c}%`, c === 0 ? null : c > 0] }
 export function Period({ days, set }: { days: number; set: (n: number) => void }) { return <label><span className="sr-only">Period</span><select value={days} onChange={e => set(+e.target.value)}><option value={7}>Last 7 Days</option><option value={14}>Last 14 Days</option><option value={30}>Last 30 Days</option></select></label> }
 

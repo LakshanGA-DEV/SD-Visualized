@@ -2,7 +2,7 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**System design you can run, break and measure.** 90 topics from requirements to AI systems, each with a lesson and a live simulation in the browser. No server, no account, no upload.
+**System design you can run, break and measure.** 90 topics from requirements to AI systems, each with a lesson and a live simulation in the browser. No server, no account, no upload, and it also works offline.
 
 ![Overview with the study numbers, the globe of 90 topics and the recent activity](docs/screenshots/overview.webp)
 
@@ -15,6 +15,8 @@
 | **Overview** | Your study numbers, recent activity and a globe on which each of the 90 points is one topic. |
 | **Topics** | 90 lessons in 9 modules (SD001–SD090). Each has the intuition, why it exists, how it works, a worked example, the trade-offs, where real projects use it, common mistakes, practice and a quiz. |
 | **Simulator** | A small system runs step by step: requests travel, servers fail, queues fill up. Change the values, or change the code itself. |
+| **Fill the gaps** | Lines of the script are missing. Write them and let the program check them. |
+| **Design Studio** | Build an architecture from servers, cache, read copies, queue, workers and a rate limiter, and send a crowd to it. Eight tasks with goals and a budget, and a free mode. |
 | **Failure Lab** | 14 classic failures. Each runs twice, without protection and with it, so you see the damage and the fix. |
 | **Benchmarks** | 29 systems run for a row of values. See where latency, errors or cost start to bend, or enter your own values. |
 | **Capacity** | From users to requests per second, servers, storage and model cost, with every line of the calculation. |
@@ -28,6 +30,19 @@
 ![Load balancer with one failed server, the code and the current step](docs/screenshots/simulator.webp)
 
 ![Lesson on idempotency and deduplication](docs/screenshots/lesson.webp)
+
+### Learn to write it yourself
+
+- **In plain words.** Under the code stands what the current line does, for every line you run, your own programs included. The sentence is built from the structure of the code by fixed rules.
+- **Guess the next value.** The player asks what a variable will be before it shows the next step.
+- **Fill the gaps.** Some lines of the script are missing. You write them, and the program is run to check them, so every solution that works counts. Hints say the line in words first.
+- **`input()` works.** A program of your own stops, asks you, and goes on with your answer.
+
+### Design it
+
+![Design Studio: the load test of an architecture with a cache, read copies and a queue](docs/screenshots/studio.webp)
+
+One minute of traffic is simulated request by request. The result names the bottleneck and leads to the lesson about it.
 
 ### Break it, measure it, plan it
 
@@ -47,7 +62,7 @@
 
 ### On a phone
 
-![Overview, simulator and Failure Lab on a phone](docs/screenshots/phone.webp)
+![Overview, simulator and Design Studio on a phone](docs/screenshots/phone.webp)
 
 ## How progress is stored
 
@@ -55,6 +70,7 @@
 - A topic is **mastered** when you tick its four steps: explain, implement, apply, retain.
 - After a quiz the topic comes back for review after 1, 3, 7, 21 and 60 days. Fewer than two thirds right sends it back to the first step.
 - Nothing reminds you unless you want it: the red dot on the bell is off until you switch it on, on the Reviews page.
+- Two open tabs share the same progress and do not overwrite each other.
 - Everything stays in your browser. A backup file moves it to another device, and restoring never replaces newer work with older work.
 
 ## How the numbers are checked
@@ -62,20 +78,23 @@
 | Check | Where |
 |---|---|
 | All 90 scripts run in real Python 3.13, and the output shown in the app is that output | `scripts/run_lessons.py --check` |
-| The built-in Python engine prints exactly the same as real Python for all 90 scripts and a broad language test | `tests/content.test.ts`, `tests/engine.test.ts` |
+| The built-in Python engine prints exactly the same as real Python for all 90 scripts, a broad language test and 172 small programs, error messages included | `tests/content.test.ts`, `tests/exercises.test.ts` |
 | Every script runs without an error for the smallest and largest value of each slider and for every option | `tests/content.test.ts` |
 | All 14 failures do damage without their protection and none with it | `tests/labs.test.ts` |
+| Every task of the Design Studio can be solved within its budget, and not with the design you start with | `tests/studio.test.ts` |
 | The capacity planner gives the numbers of lesson SD005 | `tests/labs.test.ts` |
 | Every number on the dashboard comes from the stored study log, and is empty without one | `tests/labs.test.ts` |
-| Every page renders, reviews fall on the right day, a damaged backup is refused | `tests/render.test.tsx`, `tests/store.test.ts` |
+| Every line of every script gets a sentence in plain words, and the gaps of every script can be solved, but not left empty | `tests/exercises.test.ts` |
+| Every page renders, reviews fall on the right day, damaged data is repaired and a damaged backup is refused | `tests/render.test.tsx`, `tests/store.test.ts` |
 
-509 automated tests run on every push.
+923 automated tests run on every push.
 
 ### What is simplified
 
 - **The systems are models.** A server, a queue or a network is a few lines of Python with a simulated clock. The behaviour is the real idea (a stampede, a split brain, a retry storm), but the milliseconds are chosen for teaching and are not measurements of a product.
+- **The Design Studio is an exercise.** Its times and points are chosen so that each idea shows its effect. They are listed on the page and are not prices or measurements of a real product.
 - **The capacity planner is a first estimate.** It multiplies averages and adds a reserve. A load test has the last word.
-- **The Python is a subset.** The engine covers the language the lessons use: functions, classes, generators, comprehensions, exceptions, f-strings and parts of `heapq`, `collections`, `bisect`, `functools`, `itertools`, `math`, `random` and a few more. Files, `input()`, threads and installed packages are not available.
+- **The Python is a subset.** The engine covers functions, classes with inheritance and special methods, dataclasses, enums, generators, `match`, exceptions, f-strings and the parts of the standard library a learner meets first, such as `math`, `random`, `collections`, `heapq`, `itertools`, `re`, `json`, `datetime` and `statistics`. Not available: `async`, threads, complex numbers, `decimal`, metaclasses, the internet and installed packages such as NumPy. Files exist only while the program runs.
 - **Steps are not seconds.** One step is one executed statement or loop round. That makes growth easy to compare and gives the same number on every computer, but it is not a running time.
 
 ## Run it locally
@@ -93,9 +112,13 @@ Requires Node 20.19+ or 22.12+ (24 recommended).
 To run the lesson scripts with real Python (3.13, no packages needed):
 
 ```bash
-python scripts/run_lessons.py --check    # fails if any output changed
+python scripts/run_lessons.py --check    # fails if any output changed, also checks the 172 programs
 python scripts/run_lessons.py            # rewrites src/content/outputs.json
 ```
+
+## Use it offline
+
+The first visit of the built app keeps a copy of all files (about 2 MB) in the browser. After that it opens without a connection, and the browser can install it like an app. An update is loaded the next time you open it with a connection.
 
 ## Put it online
 

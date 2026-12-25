@@ -43,6 +43,8 @@ export interface Trace {
   steps: number
   truncated: boolean
   ms: number
+  /** the program has stopped at input() and asks this */
+  ask?: string
 }
 
 export type Input = { name: string; label: string; line: number; value: string } & ({ type: 'range'; min: number; max: number; step: number } | { type: 'choice'; options: string[] } | { type: 'text' })

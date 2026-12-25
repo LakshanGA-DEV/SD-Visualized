@@ -1,7 +1,7 @@
 // Turns Python values into pictures. Each "#@" line of a lesson becomes one view.
 import { toArray } from '../py/builtins'
 import { PyFn, type Lookup, type Program } from '../py/interp'
-import { Bound, Deque, Dict, F, identity, isNum, Module, Native, num, Obj, PyClass, PySet, repr, special, Tup, Type, str as text } from '../py/values'
+import { Bound, Deque, Dict, F, identity, isNum, Module, Native, num, Obj, PyClass, PySet, repr, special, Tup, Type, str as text, setItems } from '../py/values'
 import { splitTop, type ViewSpec } from './source'
 import type { Panel, Ptr, Tone, TreePanel } from './types'
 
@@ -78,7 +78,7 @@ export function makeView(spec: ViewSpec, ctx: Context): View {
     case 'map': return { build: () => {
       const v = main()
       if (v === undefined || v === null) return null
-      const e: [any, any][] = v instanceof Dict ? [...v.m.values()] : v instanceof PySet ? [...v.m.values()].map(x => [x, '']) : v instanceof Obj ? [...v.d.entries()] : list(v).map((x, i) => [i, x])
+      const e: [any, any][] = v instanceof Dict ? [...v.m.values()] : v instanceof PySet ? setItems(v).map(x => [x, '']) : v instanceof Obj ? [...v.d.entries()] : list(v).map((x, i) => [i, x])
       const at = ats.map(a => a.get()).filter(x => x !== undefined && x !== null).map(labelOf), marks = toned().map(m => ({ tone: m.tone, set: (typeof m.v === 'string' ? [m.v] : list(m.v)).map(labelOf) }))
       return { kind: 'map', title, hidden: Math.max(0, e.length - 24), entries: e.slice(0, 24).map(([k, x]) => { const l = labelOf(k); return { k: l, v: plain(x, 30), tone: at.includes(l) ? 'cur' : marks.find(m => m.set.includes(l))?.tone } }) }
     } }

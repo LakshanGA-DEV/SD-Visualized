@@ -1,5 +1,8 @@
 // Talks to the worker. A run that takes too long is stopped by replacing the worker; while one run is busy, only the newest request waits.
+import type { Filled } from '../engine/practice'
 import type { Check } from '../engine/run'
+import type { Lap } from '../engine/race'
+import type { World } from '../py/interp'
 import type { Mode, Trace } from '../engine/types'
 
 export class Superseded extends Error {}
@@ -34,7 +37,10 @@ class Client {
     this.worker.postMessage({ ...j.msg, id })
   }
   private ask<T>(msg: object, limit: number, part?: Job['part']) { return new Promise<T>((ok, no) => { this.wait?.no(new Superseded()); this.wait = { msg, ok, no, part, limit }; this.next() }) }
-  run(text: string, values: Record<string, string>, mode: Mode) { return this.ask<Trace>({ type: 'run', text, values, mode }, 9000) }
+  run(text: string, values: Record<string, string>, mode: Mode, world?: World) { return this.ask<Trace>({ type: 'run', text, values, mode, world }, 9000) }
+  gaps(text: string, n: number, seed: number) { return this.ask<number[]>({ type: 'gaps', text, n, seed }, 20000) }
+  lap(code: string, call: string, data: number[], watch: string[]) { return this.ask<Lap>({ type: 'lap', code, call, data, watch }, 9000) }
+  fill(text: string, lines: number[], answers: string[]) { return this.ask<Filled>({ type: 'fill', text, lines, answers }, 20000) }
   check(text: string, tests: [string, string][]) { return this.ask<{ checks: Check[]; error: string | null; out: string }>({ type: 'check', text, tests }, 9000) }
   measure(text: string, part: Job['part']) { return this.ask<true>({ type: 'measure', text }, 30000, part) }
   sweep(text: string, part: Job['part'], over?: { input: string; values: number[] }) { return this.ask<true>({ type: 'sweep', text, over }, 40000, part) }
