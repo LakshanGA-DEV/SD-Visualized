@@ -1,0 +1,1784 @@
+### program 1
+name = "Ana"; print("hello,", name); print("hello, " + name, end="!\n"); print(1, 2, 3, sep="-")
+### prints
+hello, Ana
+hello, Ana!
+1-2-3
+### stops with no error
+### program 2
+print("a\tb"); print('it\'s'); print("""multi
+line"""); print(r"raw\n"); print("\u00e9\x41\101")
+### prints
+a	b
+it's
+multi
+line
+raw\n
+éAA
+### stops with no error
+### program 3
+x = "  Hello World  "; print(x.strip().title(), x.lower(), x.upper(), x.lstrip()+"|", x.rstrip()+"|", x.strip().split())
+### prints
+Hello World   hello world     HELLO WORLD   Hello World  |   Hello World| ['Hello', 'World']
+### stops with no error
+### program 4
+print("hello world".capitalize(), "abc".center(9,"*"), "7".zfill(3), "abc".ljust(5)+"|", "abc".rjust(5), "a,b,,c".split(","), "x=1".partition("="), "a.b.c".rpartition("."))
+### prints
+Hello world ***abc*** 007 abc  |   abc ['a', 'b', '', 'c'] ('x', '=', '1') ('a.b', '.', 'c')
+### stops with no error
+### program 5
+print("banana".count("an"), "banana".find("z"), "banana".rfind("a"), "banana".index("n"), "banana".replace("a","o",2), "Abc".swapcase(), "abc".isalpha(), "12".isdigit(), "a1".isalnum(), " ".isspace(), "Ab".istitle())
+### prints
+2 -1 5 2 bonona aBC True True True True True
+### stops with no error
+### program 6
+z = 1234567.891; print(f"{z:,.2f}", f"{z:.3e}", f"{5:03d}", f"{0.256:.1%}", f"{'hi':>10}|", f"{'hi':<10}|", f"{'hi':^10}|", f"{255:#x} {255:b} {255:o} {255:X}", f"{z!r}", f"{3.0}", f"{3.14159:.2f}", f"{-5:+d} {5:+d}", f"{1e20}", f"{1000000:_}")
+### prints
+1,234,567.89 1.235e+06 005 25.6%         hi| hi        |     hi    | 0xff 11111111 377 FF 1234567.891 3.0 3.14 -5 +5 1e+20 1_000_000
+### stops with no error
+### program 7
+width=8; prec=3; v=2.718281828; print(f"{v:{width}.{prec}f}|"); print(f"{v=}"); print(f"{v = :.2f}"); print(f"{{literal}} {'q'}")
+### prints
+   2.718|
+v=2.718281828
+v = 2.72
+{literal} q
+### stops with no error
+### program 8
+print("%s has %d items costing %.2f (%5d) %%" % ("cart", 3, 9.5, 42)); print("{} {1} ".replace("1","") .format(1,2)); print("{0} {1} {0}".format("a","b"), "{n:>5}".format(n=3))
+### prints
+cart has 3 items costing 9.50 (   42) %
+1 2 
+a b a     3
+### stops with no error
+### program 9
+print(round(2.5), round(3.5), round(2.675,2), round(-2.5), round(1234.5678,-2), round(5), round(1e16+1), type(round(2.0)).__name__)
+### prints
+2 4 2.67 -2 1200.0 5 10000000000000000 int
+### stops with no error
+### program 10
+print(7/2, 7//2, -7//2, 7%3, -7%3, 7%-3, 2**10, 2**-1, 2**0.5, 10/5, 1e3, 1e-7, 0.1+0.2, 1/3, 100000000000000000000.0, 1.5e300*1e10)
+### prints
+3.5 3 -4 1 2 -2 1024 0.5 1.4142135623730951 2.0 1000.0 1e-07 0.30000000000000004 0.3333333333333333 1e+20 inf
+### stops with no error
+### program 11
+print(int("42"), int("-7"), int(3.9), int(-3.9), int("ff",16), int("0b101",2), float("3.5"), float("inf"), float("-inf"), float("nan"), int(True), str(1.0), bool(""), bool("0"), bool([]), bool([0]))
+### prints
+42 -7 3 -3 255 5 3.5 inf -inf nan 1 1.0 False True False True
+### stops with no error
+### program 12
+try:
+    int("abc")
+except ValueError as e:
+    print("error:", e)
+try:
+    float("x1")
+except ValueError as e:
+    print("error:", e)
+try:
+    [1,2].index(5)
+except ValueError as e:
+    print(e)
+try:
+    {}["k"]
+except KeyError as e:
+    print("missing", e, repr(e))
+### prints
+error: invalid literal for int() with base 10: 'abc'
+error: could not convert string to float: 'x1'
+5 is not in list
+missing 'k' KeyError('k')
+### stops with no error
+### program 13
+def greet(who="world", *args, sep=", ", **kw):
+    print("hello" + sep + who, args, kw)
+greet(); greet("x", 1, 2, sep=" ", z=3); greet(*["a","b"], **{"c":1})
+### prints
+hello, world () {}
+hello x (1, 2) {'z': 3}
+hello, a ('b',) {'c': 1}
+### stops with no error
+### program 14
+def f(a, /, b, *, c): return a+b+c
+print(f(1,2,c=3))
+try: f(1,2,3)
+except TypeError as e: print(e)
+try: f()
+except TypeError as e: print(e)
+try: f(1,2,c=3,d=4)
+except TypeError as e: print(e)
+### prints
+6
+f() takes 2 positional arguments but 3 were given
+f() missing 2 required positional arguments: 'a' and 'b'
+f() got an unexpected keyword argument 'd'
+### stops with no error
+### program 15
+x = 10
+match x:
+    case 1: print("one")
+    case 10 | 20: print("ten or twenty")
+    case _: print("other")
+def kind(p):
+    match p:
+        case []: return "empty"
+        case [a]: return f"one {a}"
+        case [a, b]: return f"two {a} {b}"
+        case [a, *rest]: return f"many {a} {rest}"
+        case {"type": t, **rest}: return f"dict {t} {rest}"
+        case str() as s if len(s) > 3: return f"long str {s}"
+        case str(): return "str"
+        case int(n): return f"int {n}"
+        case None: return "none"
+for p in ([], [1], [1,2], [1,2,3], {"type":"x","v":1}, "hello", "hi", 5, None): print(kind(p))
+### prints
+ten or twenty
+empty
+one 1
+two 1 2
+many 1 [2, 3]
+dict x {'v': 1}
+long str hello
+str
+int 5
+none
+### stops with no error
+### program 16
+class Student:
+    def __init__(self, name, house):
+        if not name: raise ValueError("Missing name")
+        self.name = name; self.house = house
+    def __str__(self): return f"{self.name} from {self.house}"
+    @property
+    def house(self): return self._house
+    @house.setter
+    def house(self, h):
+        if h not in ["Gryffindor","Ravenclaw"]: raise ValueError("Invalid house")
+        self._house = h
+    @classmethod
+    def get(cls): return cls("Harry","Gryffindor")
+    @staticmethod
+    def hi(): return "hi"
+s = Student.get(); print(s, s.house, Student.hi())
+try: s.house = "X"
+except ValueError as e: print(e)
+### prints
+Harry from Gryffindor Gryffindor hi
+Invalid house
+### stops with no error
+### program 17
+class A:
+    n = 0
+    def __init__(self): A.n += 1; self.v = A.n
+    def __repr__(self): return f"A({self.v})"
+    def __eq__(self, o): return self.v == o.v
+    def __lt__(self, o): return self.v < o.v
+    def __add__(self, o): return self.v + o.v
+    def __len__(self): return self.v
+    def __getitem__(self, i): return i*2
+    def __contains__(self, x): return x == self.v
+    def __call__(self, y): return y + self.v
+    def __bool__(self): return self.v > 1
+    def __iter__(self): return iter([self.v]*2)
+    def __hash__(self): return hash(self.v)
+a, b = A(), A(); print(a, [a,b], a==b, a<b, a+b, len(b), a[4], 2 in b, b(10), bool(a), bool(b), list(b), sorted([b,a]), max(a,b), {a:1}[a])
+### prints
+A(1) [A(1), A(2)] False True 3 2 8 True 12 False True [2, 2] [A(1), A(2)] A(2) 1
+### stops with no error
+### program 18
+class Animal:
+    def __init__(self, n): self.n = n
+    def speak(self): return "..."
+class Dog(Animal):
+    def __init__(self, n, b): super().__init__(n); self.b = b
+    def speak(self): return super().speak() + "woof"
+d = Dog("Rex", "lab"); print(d.n, d.b, d.speak(), isinstance(d, Animal), issubclass(Dog, Animal), type(d).__name__, Dog.__mro__[1].__name__, hasattr(d,"n"), getattr(d,"zz",None))
+### prints
+Rex lab ...woof True True Dog Animal True None
+### stops with no error
+### program 19
+from abc import ABC, abstractmethod
+class S(ABC):
+    @abstractmethod
+    def area(self): ...
+class Q(S):
+    def area(self): return 4
+print(Q().area())
+try: S()
+except TypeError as e: print(e)
+### prints
+4
+Can't instantiate abstract class S without an implementation for abstract method 'area'
+### stops with no error
+### program 20
+from dataclasses import dataclass, field
+@dataclass(order=True)
+class P:
+    x: int
+    y: int = 0
+    tags: list = field(default_factory=list, compare=False)
+p = P(1); q = P(1, 2); print(p, q, p==q, p<q, sorted([q,p])); p.tags.append(1); print(P(1).tags, p.tags)
+@dataclass(frozen=True)
+class F: a: int
+try: F(1).a = 2
+except Exception as e: print(type(e).__name__, e)
+print({F(1): "k"}[F(1)])
+### prints
+P(x=1, y=0, tags=[]) P(x=1, y=2, tags=[]) False True [P(x=1, y=0, tags=[]), P(x=1, y=2, tags=[])]
+[] [1]
+FrozenInstanceError cannot assign to field 'a'
+k
+### stops with no error
+### program 21
+from enum import Enum, auto
+class C(Enum):
+    RED = 1
+    BLUE = auto()
+print(C.RED, C.RED.name, C.BLUE.value, C(1), [c.name for c in C], C["BLUE"], C.RED == C.RED, C.RED is C.BLUE); print(repr(C.RED))
+### prints
+C.RED RED 2 C.RED ['RED', 'BLUE'] C.BLUE True False
+<C.RED: 1>
+### stops with no error
+### program 22
+def gen(n):
+    for i in range(n):
+        r = yield i
+        if r: print("got", r)
+    return "done"
+g = gen(3); print(next(g), g.send("x"), next(g))
+try: next(g)
+except StopIteration as e: print("stop", e.value)
+def outer(): x = yield from gen(2); print("inner said", x); yield 99
+print(list(outer()))
+### prints
+got x
+0 1 2
+stop done
+inner said done
+[0, 1, 99]
+### stops with no error
+### program 23
+a = [5,2,9,1]; a.sort(); print(a); a.sort(reverse=True); print(a, sorted(a, key=lambda v: -v)); a.insert(1,7); a.extend([3,3]); a.remove(3); print(a, a.pop(), a.pop(0), a.count(3), a.index(7)); a.reverse(); print(a, a[::-1], a[1:3], a[-2:], a[:-1], a[::2]); del a[0]; print(a); a.clear(); print(a)
+### prints
+[1, 2, 5, 9]
+[9, 5, 2, 1] [9, 5, 2, 1]
+[7, 5, 2, 1] 3 9 0 0
+[1, 2, 5, 7] [7, 5, 2, 1] [2, 5] [5, 7] [1, 2, 5] [1, 5]
+[2, 5, 7]
+[]
+### stops with no error
+### program 24
+a = list(range(10)); a[2:5] = [0]; print(a); a[::2] = [9]*len(a[::2]); print(a); del a[1:3]; print(a); a += [1]; a *= 2; print(a); b = a[:]; b[0] = -1; print(a[0], b[0]); print([1,2]+[3], [0]*3, [[0]*2 for _ in range(2)])
+### prints
+[0, 1, 0, 5, 6, 7, 8, 9]
+[9, 1, 9, 5, 9, 7, 9, 9]
+[9, 5, 9, 7, 9, 9]
+[9, 5, 9, 7, 9, 9, 1, 9, 5, 9, 7, 9, 9, 1]
+9 -1
+[1, 2, 3] [0, 0, 0] [[0, 0], [0, 0]]
+### stops with no error
+### program 25
+d = {"a":1,"b":2}; d["c"]=3; d.update(b=5, e=6); print(d, d.get("z"), d.get("z",0), d.pop("a"), d.pop("q",None), list(d.items()), d.setdefault("k",[]), len(d), "b" in d); del d["b"]; print(d, d.keys(), d.values()); print({**d, "x":1}, d | {"y":2}, dict(zip("ab",[1,2])), dict.fromkeys("ab",0)); print(d.popitem())
+### prints
+{'b': 5, 'c': 3, 'e': 6, 'k': []} None 0 1 None [('b', 5), ('c', 3), ('e', 6)] [] 4 True
+{'c': 3, 'e': 6, 'k': []} dict_keys(['c', 'e', 'k']) dict_values([3, 6, []])
+{'c': 3, 'e': 6, 'k': [], 'x': 1} {'c': 3, 'e': 6, 'k': [], 'y': 2} {'a': 1, 'b': 2} {'a': 0, 'b': 0}
+('k', [])
+### stops with no error
+### program 26
+s = {3,1,2}; s.add(5); s.discard(9); print(sorted(s), len(s), s & {1,2}, s - {1,2,3}, sorted(s | {8}), sorted(s ^ {1,9}), {1,2} <= {1,2,3}, {1}.issubset({1,2}), {1}.isdisjoint({2})); print(set(), frozenset([1])); s.remove(5); print(s)
+try: s.remove(99)
+except KeyError as e: print("KeyError", e)
+### prints
+[1, 2, 3, 5] 4 {1, 2} {5} [1, 2, 3, 5, 8] [2, 3, 5, 9] True True True
+set() frozenset({1})
+{1, 2, 3}
+KeyError 99
+### stops with no error
+### program 27
+t = (1,); print(t, (), (1,2)+(3,), t*3, (1,2)<(1,3)); a, *b, c = range(6); print(a,b,c); (x, y), z = (1,2), 3; print(x,y,z); x, y = y, x; print(x,y)
+### prints
+(1,) () (1, 2, 3) (1, 1, 1) True
+0 [1, 2, 3, 4] 5
+1 2 3
+2 1
+### stops with no error
+### program 28
+print([x*y for x in range(3) for y in range(3) if x!=y], {x:x**2 for x in range(3)}, {x%2 for x in range(5)}, sum(x for x in range(5)), any(x>3 for x in [1,5]), all([]), list(map(str,[1,2])), list(filter(None,[0,1,2])), list(zip([1,2],"ab")), list(enumerate("ab",1)), min([3,1]), max("abc"), min([],default=0), max([1,-5],key=abs))
+### prints
+[0, 0, 0, 2, 0, 2] {0: 0, 1: 1, 2: 4} {0, 1} 10 True True ['1', '2'] [1, 2] [(1, 'a'), (2, 'b')] [(1, 'a'), (2, 'b')] 1 c 0 -5
+### stops with no error
+### program 29
+for i in range(3):
+    if i == 5: break
+else: print("no break")
+n = 0
+while n < 3:
+    n += 1
+    if n == 2: continue
+    print(n, end=" ")
+else: print("end")
+### prints
+no break
+1 3 end
+### stops with no error
+### program 30
+try:
+    try: 1/0
+    except ZeroDivisionError as e: raise ValueError("bad") from e
+    finally: print("cleanup")
+except ValueError as e: print(e, repr(e), type(e.__cause__).__name__)
+else: print("never")
+finally: print("fin")
+### prints
+cleanup
+bad ValueError('bad') ZeroDivisionError
+fin
+### stops with no error
+### program 31
+class MyErr(Exception):
+    def __init__(self, code): super().__init__(f"code {code}"); self.code = code
+try: raise MyErr(5)
+except (KeyError, MyErr) as e: print(e, e.code, e.args)
+try: assert 1 == 2, "nope"
+except AssertionError as e: print("assert", e)
+### prints
+code 5 5 ('code 5',)
+assert nope
+### stops with no error
+### program 32
+from collections import Counter, defaultdict, deque, OrderedDict, namedtuple
+c = Counter("mississippi"); print(c, c.most_common(2), c["z"], sum(c.values()), c + Counter("ms"), c - Counter("ssss")); c.update("zz"); print(c["z"], sorted(c.elements())[:3])
+d = defaultdict(list); d["a"].append(1); print(d, dict(d)); q = deque([1,2,3], maxlen=3); q.append(4); q.appendleft(0); print(q, q[0], len(q)); q.rotate(1); print(q); od = OrderedDict(a=1,b=2); od.move_to_end("a"); print(od); P = namedtuple("P","x y"); p = P(1,2); print(p, p.x, p._replace(x=5), p._asdict(), *p)
+### prints
+Counter({'i': 4, 's': 4, 'p': 2, 'm': 1}) [('i', 4), ('s', 4)] 0 11 Counter({'s': 5, 'i': 4, 'm': 2, 'p': 2}) Counter({'i': 4, 'p': 2, 'm': 1})
+2 ['i', 'i', 'i']
+defaultdict(<class 'list'>, {'a': [1]}) {'a': [1]}
+deque([0, 2, 3], maxlen=3) 0 3
+deque([3, 0, 2], maxlen=3)
+OrderedDict({'b': 2, 'a': 1})
+P(x=1, y=2) 1 P(x=5, y=2) {'x': 1, 'y': 2} 1 2
+### stops with no error
+### program 33
+import math; print(math.sqrt(16), math.ceil(2.1), math.floor(-2.1), math.gcd(12,18), math.lcm(4,6), math.factorial(20), math.comb(5,2), math.perm(5,2), math.log(8,2), math.log2(8), math.log10(1000), math.isqrt(17), math.pi, math.inf, math.hypot(3,4), math.trunc(-2.5), math.prod([2,3]), math.dist((0,0),(3,4)), math.exp(1), math.sin(0), math.degrees(math.pi), math.isclose(0.1+0.2,0.3))
+### prints
+4.0 3 -3 6 12 2432902008176640000 10 20 3.0 3.0 3.0 4 3.141592653589793 inf 5.0 -2 6 5.0 2.718281828459045 0.0 180.0 True
+### stops with no error
+### program 34
+import itertools as it; print(list(it.permutations([1,2,3],2)), list(it.combinations("abc",2)), list(it.product([0,1],repeat=2)), list(it.accumulate([1,2,3])), list(it.chain([1],[2])), list(it.islice(it.count(5),3)), [(k,list(g)) for k,g in it.groupby("aabb")], list(it.zip_longest([1],[2,3],fillvalue=0)), list(it.combinations_with_replacement([1,2],2)), list(it.takewhile(lambda x:x<3,[1,2,3,1])), list(it.dropwhile(lambda x:x<3,[1,2,3,1])), list(it.pairwise([1,2,3])), list(it.starmap(pow,[(2,3)])), list(it.repeat(1,2)), list(it.batched([1,2,3],2)))
+### prints
+[(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)] [('a', 'b'), ('a', 'c'), ('b', 'c')] [(0, 0), (0, 1), (1, 0), (1, 1)] [1, 3, 6] [1, 2] [5, 6, 7] [('a', ['a', 'a']), ('b', ['b', 'b'])] [(1, 2), (0, 3)] [(1, 1), (1, 2), (2, 2)] [1, 2] [3, 1] [(1, 2), (2, 3)] [8] [1, 1] [(1, 2), (3,)]
+### stops with no error
+### program 35
+from functools import reduce, lru_cache, cache, partial, cmp_to_key, wraps
+print(reduce(lambda a,b:a*b,[1,2,3,4]), partial(pow,2)(5), sorted([3,1,2],key=cmp_to_key(lambda a,b:b-a)))
+@lru_cache(None)
+def fib(n): return n if n<2 else fib(n-1)+fib(n-2)
+print(fib(80), fib.cache_info().hits > 0)
+def deco(f):
+    @wraps(f)
+    def w(*a, **k): print("call", f.__name__); return f(*a, **k)
+    return w
+@deco
+def add(a,b):
+    "adds"
+    return a+b
+print(add(1,2), add.__name__, add.__doc__)
+### prints
+24 32 [3, 2, 1]
+23416728348467685 True
+call add
+3 add adds
+### stops with no error
+### program 36
+x = 5
+def f():
+    global x; x += 1
+def g():
+    y = 1
+    def h():
+        nonlocal y; y += 1; return y
+    h(); return h()
+f(); print(x, g()); fs = [lambda i=i: i for i in range(3)]; print([k() for k in fs]); fs = [lambda: i for i in range(3)]; print([k() for k in fs])
+### prints
+6 3
+[0, 1, 2]
+[2, 2, 2]
+### stops with no error
+### program 37
+def f():
+    print(q)
+    q = 1
+try: f()
+except UnboundLocalError as e: print(e)
+try: undefined_name
+except NameError as e: print(e)
+### prints
+cannot access local variable 'q' where it is not associated with a value
+name 'undefined_name' is not defined
+### stops with no error
+### program 38
+print(None is None, 1 == 1.0, "1" == 1, 1 < 2 < 3, not 1, 0 or "x", 1 and 2, None or [], 5 if False else 6, (y := 3) + y, 1 != 2, "a" < "b", [1,2] == [1,2], [] is [], True + True, 5 & 3, 5 | 3, 5 ^ 3, ~5, 1 << 4, 16 >> 2)
+### prints
+True True False True False x 2 [] 6 6 True True True False 2 1 7 6 -6 16 4
+### stops with no error
+### program 39
+for bad in ["'a'+1", ]:
+    pass
+try: "a" + 1
+except TypeError as e: print(e)
+try: 1 + "a"
+except TypeError as e: print(e)
+try: len(5)
+except TypeError as e: print(e)
+try: None.x
+except AttributeError as e: print(e)
+try: [1].foo
+except AttributeError as e: print(e)
+try: 5()
+except TypeError as e: print(e)
+try: [1,2]["a"]
+except TypeError as e: print(e)
+try: (1,2)[5]
+except IndexError as e: print(e)
+try: "abc"[10]
+except IndexError as e: print(e)
+try: {[1]:2}
+except TypeError as e: print(e)
+try: a, b = [1,2,3]
+except ValueError as e: print(e)
+try: a, b, c = [1]
+except ValueError as e: print(e)
+try: for_x = iter(5)
+except TypeError as e: print(e)
+try: [3,"a"].sort()
+except TypeError as e: print(e)
+try: (1,2)[0] = 3
+except TypeError as e: print(e)
+try: [].pop()
+except IndexError as e: print(e)
+try: 5 % 0
+except ZeroDivisionError as e: print(e)
+try: 5.0 / 0
+except ZeroDivisionError as e: print(e)
+try: 5 // 0
+except ZeroDivisionError as e: print(e)
+try: max([])
+except ValueError as e: print(e)
+try: "x".join([1])
+except TypeError as e: print(e)
+try: int([])
+except TypeError as e: print(e)
+try: "abc".foo()
+except AttributeError as e: print(e)
+try: range(1.5)
+except TypeError as e: print(e)
+try: "5" * "5"
+except TypeError as e: print(e)
+try: -"a"
+except TypeError as e: print(e)
+try: 1 < "a"
+except TypeError as e: print(e)
+try: 1 in 5
+except TypeError as e: print(e)
+### prints
+can only concatenate str (not "int") to str
+unsupported operand type(s) for +: 'int' and 'str'
+object of type 'int' has no len()
+'NoneType' object has no attribute 'x'
+'list' object has no attribute 'foo'
+'int' object is not callable
+list indices must be integers or slices, not str
+tuple index out of range
+string index out of range
+unhashable type: 'list'
+too many values to unpack (expected 2)
+not enough values to unpack (expected 3, got 1)
+'int' object is not iterable
+'<' not supported between instances of 'str' and 'int'
+'tuple' object does not support item assignment
+pop from empty list
+integer modulo by zero
+float division by zero
+integer division or modulo by zero
+max() iterable argument is empty
+sequence item 0: expected str instance, int found
+int() argument must be a string, a bytes-like object or a real number, not 'list'
+'str' object has no attribute 'foo'
+'float' object cannot be interpreted as an integer
+can't multiply sequence by non-int of type 'str'
+bad operand type for unary -: 'str'
+'<' not supported between instances of 'int' and 'str'
+argument of type 'int' is not iterable
+### stops with no error
+### program 40
+print(repr("it's"), repr('a"b'), repr("a\nb\t"), repr('\\'), str([1,"a",None,2.0]), {"a":[1]}, (1,"b"), repr("é"), ascii("é"), [float("nan")], repr("\x00\x7f"))
+### prints
+"it's" 'a"b' 'a\nb\t' '\\' [1, 'a', None, 2.0] {'a': [1]} (1, 'b') 'é' '\xe9' [nan] '\x00\x7f'
+### stops with no error
+### program 41
+print(ord("a"), chr(97), hex(255), bin(5), oct(8), abs(-3), pow(2,3,5), divmod(7,2), divmod(-7,2), sum([1,2],10), sum([[1],[2]],[]), type(1), type("a"), type([]), type(None), callable(print), id(1)==id(1), list(reversed([1,2])), sorted("bca"), hash(5), bytes([65,66]), "é".encode(), b"abc".decode(), b"abc"[0], bytearray(b"a"))
+### prints
+97 a 0xff 0b101 0o10 3 3 (3, 1) (-4, 1) 13 [1, 2] <class 'int'> <class 'str'> <class 'list'> <class 'NoneType'> True True [2, 1] ['a', 'b', 'c'] 5 b'AB' b'\xc3\xa9' abc 97 bytearray(b'a')
+### stops with no error
+### program 42
+import statistics as st; print(st.mean([1,2,3,4]), st.median([1,3,2]), st.stdev([1,2,3,4]), st.mode([1,1,2]), st.pstdev([1,2,3]), st.variance([1,2,3]), st.fmean([1,2]))
+### prints
+2.5 2 1.2909944487358056 1 0.816496580927726 1 1.5
+### stops with no error
+### program 43
+import string; print(string.ascii_lowercase, string.digits, string.punctuation, string.ascii_letters)
+### prints
+abcdefghijklmnopqrstuvwxyz 0123456789 !"#$%&'()*+,-./:;<=>?@[\]^_`{|}~ abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+### stops with no error
+### program 44
+import re; print(re.search(r"(\d+)-(\d+)", "a 12-34").groups(), re.findall(r"\w+","a b c"), re.sub(r"\s+"," ","a   b"), re.match(r"^a","ba"), re.split(r"[,;]","a,b;c"), bool(re.fullmatch(r"\d{3}","123")))
+### prints
+('12', '34') ['a', 'b', 'c'] a b None ['a', 'b', 'c'] True
+### stops with no error
+### program 45
+from datetime import date, timedelta, datetime; d = date(2026,12,25); print(d, d + timedelta(days=10), d.year, d.weekday(), (date(2027,1,1)-d).days, d.isoformat(), d.strftime("%d/%m/%Y"))
+### prints
+2026-12-25 2027-01-04 2026 4 7 2026-12-25 25/12/2026
+### stops with no error
+### program 46
+from typing import List, Dict, Optional, TypeVar, Generic, Any, Callable; x: int = 5; names: List[str] = []
+def f(a: Optional[int] = None) -> Dict[str, Any]: return {"a": a}
+print(f(3), x)
+T = TypeVar("T")
+class Stack(Generic[T]):
+    def __init__(self) -> None: self.items: list[T] = []
+    def push(self, x: T) -> None: self.items.append(x)
+s = Stack[int](); s.push(1); print(s.items)
+### prints
+{'a': 3} 5
+[1]
+### stops with no error
+### program 47
+class R:
+    def __enter__(self): print("in"); return self
+    def __exit__(self, t, v, tb): print("out", t.__name__ if t else None); return True
+with R() as r, R() as r2: raise ValueError("x")
+print("after")
+from contextlib import contextmanager
+@contextmanager
+def cm(): print("a"); yield 5; print("b")
+with cm() as v: print(v)
+### prints
+in
+in
+out ValueError
+out None
+after
+a
+5
+b
+### stops with no error
+### program 48
+import json; s = json.dumps({"a":[1,2.5,None,True],"b":"é\""}); print(s, json.loads(s), json.dumps({"b":1,"a":2}, indent=2, sort_keys=True), json.dumps([1,2],separators=(",",":")))
+try: json.loads("{bad")
+except json.JSONDecodeError as e: print("JSONDecodeError", e)
+### prints
+{"a": [1, 2.5, null, true], "b": "\u00e9\""} {'a': [1, 2.5, None, True], 'b': 'é"'} {
+  "a": 2,
+  "b": 1
+} [1,2]
+JSONDecodeError Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+### stops with no error
+### program 49
+if __name__ == "__main__": print("main", __name__)
+def main(): print("in main")
+main()
+### prints
+main __main__
+in main
+### stops with no error
+### program 50
+import sys; print(sys.maxsize, len(sys.argv) >= 0); sys.setrecursionlimit(5000)
+def r(n): return 0 if n==0 else 1+r(n-1)
+print(r(900))
+### prints
+9223372036854775807 True
+900
+### stops with no error
+### program 51
+import sys
+print("bye")
+sys.exit(0)
+print("not here")
+### prints
+bye
+### stops with no error
+### program 52
+import copy; a=[[1],[2]]; b=copy.copy(a); c=copy.deepcopy(a); a[0].append(9); print(b,c, a is not b)
+### prints
+[[1, 9], [2]] [[1], [2]] True
+### stops with no error
+### program 53
+import heapq; h=[5,1,4]; heapq.heapify(h); heapq.heappush(h,0); print(h, heapq.heappop(h), heapq.nsmallest(2,h), heapq.nlargest(1,h), heapq.heappushpop(h,9), list(heapq.merge([1,4],[2,3])))
+import bisect; print(bisect.bisect([1,3,5],3), bisect.bisect_left([1,3,5],3)); a=[1,5]; bisect.insort(a,3); print(a)
+### prints
+[4, 5, 9] 0 [1, 4] [5] 1 [1, 2, 3, 4]
+2 1
+[1, 3, 5]
+### stops with no error
+### program 54
+print(10**30, -10**30//7, 2**100 % 97, (10**25).__str__(), int(1e25), 10**400 > 1e308, 3**200 // 2**100, (-5)**3, 0**0, 7 ** 77 % 13, int("9"*30)+1, hash(2**70) == hash(2**70)); print(1e400, -0.0, 1e16, 123456789012345678.0, 1.0e-5, 0.0001, 5e-324, 1e22, 12345678901234567890)
+### prints
+1000000000000000000000000000000 -142857142857142857142857142858 16 10000000000000000000000000 10000000000000000905969664 True 209532491703986330431325155582666135646717366058555309627874922351 -125 1 11 1000000000000000000000000000000 True
+inf -0.0 1e+16 1.2345678901234568e+17 1e-05 0.0001 5e-324 1e+22 12345678901234567890
+### stops with no error
+### program 55
+lst = [1, 2, 3]
+lst2 = lst
+lst2.append(4)
+print(lst, lst is lst2)
+def f(x, acc=[]): acc.append(x); return acc
+f(1); print(f(2))
+### prints
+[1, 2, 3, 4] True
+[1, 2]
+### stops with no error
+### program 56
+print(*[1,2,3]); print(*"abc", sep="\n"); print(); print("a", "b", end=""); print("c"); print([1,2,3][-1], "abc"[-1], "hello"[1:4], "hello"[::-1]); print("a" "b"); print("x" * 3, "-" * 10); print("a" in "abc", "z" not in "abc")
+### prints
+1 2 3
+a
+b
+c
+
+a bc
+3 c ell olleh
+ab
+xxx ----------
+True True
+### stops with no error
+### program 57
+x = 3
+if x > 5: print("big")
+elif x > 2: print("mid")
+else: print("small")
+y = """a
+  b
+c"""
+print(y.splitlines(), y.split("\n"), "a-b_c".translate(str.maketrans("-_","  ")), "abc".startswith(("x","a")), "abc".endswith("c"), "a b".split(" ",1), "tEST".casefold(), "ab".join("123"), "abcabc".removeprefix("abc"), "file.py".removesuffix(".py"), "a\tb".expandtabs(4))
+### prints
+mid
+['a', '  b', 'c'] ['a', '  b', 'c'] a b c True True ['a', 'b'] test 1ab2ab3 abc file a   b
+### stops with no error
+### program 58
+class Node:
+    def __init__(self, v, nxt=None): self.v=v; self.nxt=nxt
+head = Node(1, Node(2, Node(3)))
+prev=None; cur=head
+while cur: cur.nxt, prev, cur = prev, cur, cur.nxt
+n=prev; out=[]
+while n: out.append(n.v); n=n.nxt
+print(out)
+### prints
+[3, 2, 1]
+### stops with no error
+### program 59
+class V:
+    __slots__ = ("x",)
+    def __init__(self,x): self.x=x
+    def __mul__(self,k): return V(self.x*k)
+    __rmul__ = __mul__
+    def __neg__(self): return V(-self.x)
+    def __iadd__(self,o): self.x += o; return self
+    def __radd__(self,o): return o+self.x
+    def __format__(self, s): return f"V<{self.x}|{s}>"
+    def __getattr__(self, n): return f"no {n}"
+v=V(2); v+=3; print((v*2).x, (3*v).x, (-v).x, sum([v]), f"{v:abc}", v.foo)
+### prints
+10 15 -5 5 V<5|abc> no foo
+### stops with no error
+### program 60
+def f(n):
+    try: return n
+    finally: print("finally", n)
+print(f(1))
+for i in range(3):
+    try:
+        if i==1: continue
+        print(i)
+    finally: print("f", i)
+### prints
+finally 1
+1
+0
+f 0
+f 1
+2
+f 2
+### stops with no error
+### program 61
+it = iter([1,2]); print(next(it), next(it), next(it, "end")); z = zip([1,2],[3,4]); print(list(z), list(z)); print(list(zip(*[(1,2),(3,4)]))); r = range(0,10,3); print(r, list(r), len(r), r[1], 9 in r, r[::-1], range(5)==range(0,5)); print(list(iter(lambda c=[0]: c.__setitem__(0,c[0]+1) or c[0], 3)))
+### prints
+1 2 end
+[(1, 3), (2, 4)] []
+[(1, 3), (2, 4)]
+range(0, 10, 3) [0, 3, 6, 9] 4 3 True range(9, -3, -3) True
+[1, 2]
+### stops with no error
+### program 62
+a = b = []; a.append(1); print(b); i = 0; i += 1; i -= 5; i *= -2; i /= 3; print(i); i //= 1; i **= 2; print(i); i = 7; i %= 4; i <<= 2; i |= 1; i &= 5; i ^= 2; i >>= 1; print(i)
+### prints
+[1]
+2.6666666666666665
+4.0
+3
+### stops with no error
+### program 63
+print(sorted({"b":1,"a":2}), sorted(["b","A","c"], key=str.lower), sorted([(2,"a"),(1,"b")]), sorted([3,1,2], reverse=True), sorted([("x",3),("y",1)], key=lambda t: t[1])); from operator import itemgetter, attrgetter, add, mul; print(sorted([(1,3),(2,1)], key=itemgetter(1)), add(1,2), mul(2,3))
+### prints
+['a', 'b'] ['A', 'b', 'c'] [(1, 'b'), (2, 'a')] [3, 2, 1] [('y', 1), ('x', 3)]
+[(2, 1), (1, 3)] 3 6
+### stops with no error
+### program 64
+def f(): pass
+print(f(), (lambda: None)(), type(f).__name__, str(type(5.0))); print([1,2,3].__len__(), "abc".__contains__("a"), (5).__add__(3)); print(isinstance(True,int), isinstance(5,(int,str)), isinstance("a",str), type(True) == bool, type(5) is int)
+### prints
+None None function <class 'float'>
+3 True 8
+True True True True True
+### stops with no error
+### program 65
+import time; t = time.time(); t2 = time.perf_counter(); print(type(t).__name__, t2 >= 0); time.sleep(0)
+### prints
+float True
+### stops with no error
+### program 66
+1/0
+### prints
+### stops with ZeroDivisionError: division by zero
+### program 67
+def a(): b()
+def b(): return [][1]
+a()
+### prints
+### stops with IndexError: list index out of range
+### program 68
+raise ValueError("custom message")
+### prints
+### stops with ValueError: custom message
+### program 69
+print("start")
+x = {"a": 1}
+print(x["b"])
+### prints
+start
+### stops with KeyError: 'b'
+### program 70
+print(undefined)
+### prints
+### stops with NameError: name 'undefined' is not defined
+### program 71
+if True
+    print(1)
+### prints
+### stops with SyntaxError
+### program 72
+def f():
+print(1)
+### prints
+### stops with IndentationError
+### program 73
+print("abc
+### prints
+### stops with SyntaxError
+### program 74
+x = (1, 2
+print(x)
+### prints
+### stops with SyntaxError
+### program 75
+  x = 1
+### prints
+### stops with IndentationError
+### program 76
+for i in range(3)
+    print(i)
+### prints
+### stops with SyntaxError
+### program 77
+x = 5
+ y = 6
+### prints
+### stops with IndentationError
+### program 78
+print "hello"
+### prints
+### stops with SyntaxError
+### program 79
+x == 
+### prints
+### stops with SyntaxError
+### program 80
+else: print(1)
+### prints
+### stops with SyntaxError
+### program 81
+class = 5
+### prints
+### stops with SyntaxError
+### program 82
+return 5
+### prints
+### stops with SyntaxError
+### program 83
+break
+### prints
+### stops with SyntaxError
+### program 84
+5 = x
+### prints
+### stops with SyntaxError
+### program 85
+try:
+    from math import foo
+except ImportError as e:
+    print(type(e).__name__, str(e).split(" (")[0])  # the place in brackets depends on the computer
+### prints
+ImportError cannot import name 'foo' from 'math'
+### stops with no error
+### program 86
+def fact(n):
+    return n * fact(n - 1)
+fact(3)
+### prints
+### stops with RecursionError: maximum recursion depth exceeded
+### program 87
+print(max(3, 7), min("b", "a"), sum(range(101)), len("héllo"), "😀 ok", len("😀"), "😀abc"[0], "naïve".upper(), "ß".upper())
+### prints
+7 a 5050 5 😀 ok 1 😀 NAÏVE SS
+### stops with no error
+### program 88
+s = "a😀b"; print(s[::-1], list(s), s.index("b"), s[1], s.find("b"), s.center(7,"*"))
+### prints
+b😀a ['a', '😀', 'b'] 2 😀 2 **a😀b**
+### stops with no error
+### program 89
+data = [("Ana", 90), ("Bo", 85)]
+for i, (n, s) in enumerate(data, start=1): print(f"{i}. {n:<5}{s:>4}")
+total = 0
+for _, s in data: total += s
+print(f"Average: {total/len(data):.1f}")
+### prints
+1. Ana    90
+2. Bo     85
+Average: 87.5
+### stops with no error
+### program 90
+grid = [[0]*3 for _ in range(3)]; grid[1][2] = 5
+for row in grid: print(" ".join(map(str,row)))
+print(sum(map(sum, grid)), [list(r) for r in zip(*grid)], any(5 in r for r in grid))
+### prints
+0 0 0
+0 0 5
+0 0 0
+5 [[0, 0, 0], [0, 0, 0], [0, 5, 0]] True
+### stops with no error
+### program 91
+def outer(x):
+    class Inner:
+        y = x
+        def get(self): return self.y + x
+    return Inner().get()
+print(outer(4)); print([ (lambda n: n if n < 2 else n*2)(k) for k in range(4)])
+### prints
+8
+[0, 1, 4, 6]
+### stops with no error
+### program 92
+a = [1,2,3]
+for v in a[:]:
+    if v == 2: a.remove(v)
+print(a); d = {1:2}
+try:
+    for k in d: d[k+1] = 0
+except RuntimeError as e: print(e)
+### prints
+[1, 3]
+dictionary changed size during iteration
+### stops with no error
+### program 93
+print(str(0.1+0.7), 1.1*3, 1e-10, 123.456e5, 1/7, 2/3*3, 1e15, 1e17, 0.1*3, 4.35*100, 1.005*1000, float(10**17), 3.0e10)
+### prints
+0.7999999999999999 3.3000000000000003 1e-10 12345600.0 0.14285714285714285 2.0 1000000000000000.0 1e+17 0.30000000000000004 434.99999999999994 1004.9999999999999 1e+17 30000000000.0
+### stops with no error
+### program 94
+print(f"{3.5:g} {1e10:g} {0.00001:g} {123456789:g} {1.0:.0f} {2.5:.0f} {1e6:,.0f} {12:5}|{12:<5}|{'a':5}|{True} {None} {[1]} {1.5:8.2f} {-3:05d} {7:>+4}")
+### prints
+3.5 1e+10 1e-05 1.23457e+08 1 2 1,000,000    12|12   |a    |True None [1]     1.50 -0003   +7
+### stops with no error
+### program 95
+print(vars(type("T",(),{"a":1})())); class_ = type("T",(),{"a":1}); print(class_.a, class_().a)
+### prints
+{}
+1 1
+### stops with no error
+### program 96
+x = [1,2,3]; print(x.copy(), x.__class__.__name__, dir); 
+### prints
+[1, 2, 3] list <built-in function dir>
+### stops with no error
+### program 97
+words = "the cat the dog".split(); freq = {}
+for w in words: freq[w] = freq.get(w, 0) + 1
+for w, c in sorted(freq.items(), key=lambda kv: (-kv[1], kv[0])): print(w, c)
+print(max(freq, key=freq.get))
+### prints
+the 2
+cat 1
+dog 1
+the
+### stops with no error
+### program 98
+def is_prime(n): return n > 1 and all(n % i for i in range(2, int(n**0.5)+1))
+print([n for n in range(30) if is_prime(n)]); print("".join(chr((ord(c)-97+3)%26+97) for c in "xyz"))
+### prints
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+abc
+### stops with no error
+### program 99
+assert True; assert not False, "m"; del_me = 1; del del_me
+try: del_me
+except NameError as e: print(e)
+print(eval("1+1") if False else 2); print(__file__ if False else 1); print(globals().get("zzz"), locals() is not None)
+### prints
+name 'del_me' is not defined
+2
+1
+None True
+### stops with no error
+### program 100
+class LRU:
+    def __init__(self,c):
+        from collections import OrderedDict
+        self.c=c; self.d=OrderedDict()
+    def get(self,k):
+        if k not in self.d: return -1
+        self.d.move_to_end(k); return self.d[k]
+    def put(self,k,v):
+        self.d[k]=v; self.d.move_to_end(k)
+        if len(self.d)>self.c: self.d.popitem(last=False)
+l=LRU(2); l.put(1,1); l.put(2,2); print(l.get(1)); l.put(3,3); print(l.get(2), l.d, list(l.d.keys()))
+### prints
+1
+-1 OrderedDict({1: 1, 3: 3}) [1, 3]
+### stops with no error
+### program 101
+from collections import OrderedDict
+class LRUCache(OrderedDict):
+    def __init__(self, cap): super().__init__(); self.cap=cap
+    def get(self, k):
+        if k not in self: return -1
+        self.move_to_end(k); return self[k]
+    def put(self, k, v):
+        if k in self: self.move_to_end(k)
+        self[k]=v
+        if len(self)>self.cap: self.popitem(last=False)
+c=LRUCache(2); c.put(1,1); c.put(2,2); print(c.get(1)); c.put(3,3); print(c.get(2), len(c), dict(c), isinstance(c, dict), c)
+### prints
+1
+-1 2 {1: 1, 3: 3} True LRUCache({1: 1, 3: 3})
+### stops with no error
+### program 102
+class Stack(list):
+    def push(self,x): self.append(x)
+    def peek(self): return self[-1]
+    def __repr__(self): return "Stack" + super().__repr__()
+s=Stack(); s.push(1); s.push(2); print(s, len(s), s.peek(), s.pop(), s, isinstance(s,list), s==[1], Stack([3,4])+[5]); s.name="x"; print(s.name, [y for y in s], bool(Stack()))
+### prints
+Stack[1] 2 2 2 Stack[1] True True [3, 4, 5]
+x [1] False
+### stops with no error
+### program 103
+class D(dict):
+    def __missing__(self,k): return k*2
+    def __setitem__(self,k,v): super().__setitem__(k.lower(), v)
+    def __getattr__(self,k):
+        try: return self[k]
+        except KeyError: raise AttributeError(k)
+d=D(); d["AB"]=1; print(d, d["zz"], d.ab, "ab" in d, d.get("q"), d.keys())
+### prints
+{'ab': 1} zzzz 1 True None dict_keys(['ab'])
+### stops with no error
+### program 104
+class S:
+    _i=None
+    def __new__(cls,*a):
+        if cls._i is None: cls._i=super().__new__(cls)
+        return cls._i
+print(S() is S())
+class P:
+    def __new__(cls,x): o=object.__new__(cls); o.y=x; return o
+    def __init__(self,x): self.x=x
+print(P(3).x, P(3).y)
+### prints
+True
+3 3
+### stops with no error
+### program 105
+class Old(object):
+    pass
+o=Old(); o.a=1; print(o.__dict__, vars(o), type(o).__name__, Old.__name__, isinstance(o, object), issubclass(Old, object))
+### prints
+{'a': 1} {'a': 1} Old Old True True
+### stops with no error
+### program 106
+class T:
+    def __init__(s,v): s.v=v
+    def __eq__(s,o):
+        if not isinstance(o,T): return NotImplemented
+        return s.v==o.v
+    def __add__(s,o):
+        if isinstance(o,T): return T(s.v+o.v)
+        return NotImplemented
+print(T(1)==T(1), T(1)==1, T(1)!=T(2), (T(1)+T(2)).v)
+try: T(1)+1
+except TypeError as e: print(e)
+try: hash(T(1))
+except TypeError as e: print(e)
+try: T(1)<T(2)
+except TypeError as e: print(e)
+try: sorted([T(1),T(2)])
+except TypeError as e: print(e)
+try: max(T(1),T(2))
+except TypeError as e: print(e)
+try: T(1)<=T(1)
+except TypeError as e: print(e)
+### prints
+True False True 3
+unsupported operand type(s) for +: 'T' and 'int'
+unhashable type: 'T'
+'<' not supported between instances of 'T' and 'T'
+'<' not supported between instances of 'T' and 'T'
+'>' not supported between instances of 'T' and 'T'
+'<=' not supported between instances of 'T' and 'T'
+### stops with no error
+### program 107
+from functools import total_ordering
+@total_ordering
+class V:
+    def __init__(s,*p): s.p=p
+    def __eq__(s,o): return s.p==o.p
+    def __lt__(s,o): return s.p<o.p
+print(V(1,2)<=V(1,2), V(1)>V(0), V(2)>=V(3), sorted([V(3),V(1)])[0].p)
+### prints
+True True False (1,)
+### stops with no error
+### program 108
+class Temp:
+    def __init__(s): s._c=0
+    @property
+    def f(s): "doc"; return s._c*9/5+32
+    @f.setter
+    def f(s,v): s._c=(v-32)*5/9
+t=Temp(); t.f=212; print(t._c, t.f)
+class R:
+    @property
+    def x(s): return 1
+try: R().x=2
+except AttributeError as e: print(e)
+### prints
+100.0 212.0
+property 'x' of 'R' object has no setter
+### stops with no error
+### program 109
+class Desc:
+    def __set_name__(s,o,n): s.n="_"+n
+    def __get__(s,o,t=None): return s if o is None else getattr(o,s.n,0)
+    def __set__(s,o,v):
+        if v<0: raise ValueError("neg")
+        setattr(o,s.n,v)
+class A: a=Desc(); b=Desc()
+x=A(); x.a=5; print(x.a,x.b)
+try: x.a=-1
+except ValueError as e: print(e)
+### prints
+5 0
+neg
+### stops with no error
+### program 110
+class Reg:
+    subs=[]
+    def __init_subclass__(cls,**k): super().__init_subclass__(**k); Reg.subs.append(cls.__name__)
+class X(Reg): pass
+class Y(Reg): pass
+print(Reg.subs)
+### prints
+['X', 'Y']
+### stops with no error
+### program 111
+class A:
+    def hi(s): return "A"
+class B(A):
+    def hi(s): return "B"+super().hi()
+class C(A):
+    def hi(s): return "C"+super().hi()
+class D(B,C):
+    def hi(s): return "D"+super().hi()
+print(D().hi(), [k.__name__ for k in D.__mro__], D.mro()[0] is D)
+### prints
+DBCA ['D', 'B', 'C', 'A', 'object'] True
+### stops with no error
+### program 112
+class A:
+    def __init__(self): self.log=[]
+    def __setattr__(self,k,v):
+        object.__setattr__(self,k,v)
+        if k!="log": self.log.append(k)
+a=A(); a.x=1; a.y=2; print(a.log, a.x)
+### prints
+['x', 'y'] 1
+### stops with no error
+### program 113
+from typing import NamedTuple
+class P(NamedTuple):
+    x: int
+    y: int = 0
+    def norm(self): return self.x**2+self.y**2
+p=P(3,4); print(p, p.norm(), p.x, p[1], P(1), p==(3,4), p._replace(x=1), len(p), *p, P._fields, isinstance(p,tuple))
+a,b=p; print(a,b)
+try: P()
+except TypeError as e: print(e)
+### prints
+P(x=3, y=4) 25 3 4 P(x=1, y=0) True P(x=1, y=4) 2 3 4 ('x', 'y') True
+3 4
+P.__new__() missing 1 required positional argument: 'x'
+### stops with no error
+### program 114
+from collections import namedtuple
+class Pt(namedtuple("Pt","x y")):
+    __slots__=()
+    def add(self,o): return Pt(self.x+o.x,self.y+o.y)
+print(Pt(1,2).add(Pt(3,4)), Pt(1,2)<Pt(1,3), {Pt(1,2):1}[(1,2)])
+Q=namedtuple("Q",["a","b"],defaults=[5]); print(Q(1), Q._make([1,2]))
+try: Q()
+except TypeError as e: print(e)
+try: Q(1).a=3
+except AttributeError as e: print(e)
+### prints
+Pt(x=4, y=6) True 1
+Q(a=1, b=5) Q(a=1, b=2)
+Q.__new__() missing 1 required positional argument: 'a'
+can't set attribute
+### stops with no error
+### program 115
+from enum import Enum, IntEnum, StrEnum
+class Color(Enum):
+    RED="r"; GREEN="g"
+    def nice(self): return self.name.title()
+    @classmethod
+    def default(cls): return cls.RED
+class Lv(IntEnum): LOW=1; HIGH=3
+class St(StrEnum): ON="on"
+class M(str,Enum): A="a"
+print(Color.RED.nice(), Color.default(), Color("g"), len(Color), Color.RED in Color, list(Color), {Color.RED:1}, Lv.LOW<Lv.HIGH, Lv.LOW+1, Lv.HIGH==3, St.ON, f"{St.ON}", St.ON=="on", M.A=="a", str(M.A), repr(M.A), sorted([Lv.HIGH,Lv.LOW]), Lv.LOW, f"{Lv.LOW}", int(Lv.HIGH), max(Lv), M.A.upper(), {M.A:1}["a"])
+try: Color("zz")
+except ValueError as e: print(e)
+try: Color["ZZ"]
+except KeyError as e: print(e)
+try: Color.BLUE
+except AttributeError as e: print(e)
+match Color.RED:
+    case Color.GREEN: print("g")
+    case Color.RED: print("r!")
+print(Color.RED.name, isinstance(Color.RED, Color), type(Color.RED), Color)
+### prints
+Red Color.RED Color.GREEN 2 True [<Color.RED: 'r'>, <Color.GREEN: 'g'>] {<Color.RED: 'r'>: 1} True 2 True on on True True M.A <M.A: 'a'> [<Lv.LOW: 1>, <Lv.HIGH: 3>] 1 1 3 3 A 1
+'zz' is not a valid Color
+'ZZ'
+type object 'Color' has no attribute 'BLUE'
+r!
+RED True <enum 'Color'> <enum 'Color'>
+### stops with no error
+### program 116
+from dataclasses import dataclass, field, asdict, replace, astuple, fields
+@dataclass
+class I:
+    name: str
+    price: float
+    qty: int = 0
+    tags: list[str] = field(default_factory=list)
+    def total(self) -> float: return self.price*self.qty
+    def __post_init__(self):
+        if self.price < 0: raise ValueError("price")
+i=I("a",2.5,4); print(i, i.total(), asdict(i), replace(i,qty=1), astuple(i), i==I("a",2.5,4), [f.name for f in fields(i)])
+try: I("a")
+except TypeError as e: print(e)
+try: I("a",-1)
+except ValueError as e: print(e)
+try: hash(i)
+except TypeError as e: print(e)
+@dataclass
+class J(I):
+    extra: int = 9
+print(J("z",1.0))
+### prints
+I(name='a', price=2.5, qty=4, tags=[]) 10.0 {'name': 'a', 'price': 2.5, 'qty': 4, 'tags': []} I(name='a', price=2.5, qty=1, tags=[]) ('a', 2.5, 4, []) True ['name', 'price', 'qty', 'tags']
+I.__init__() missing 1 required positional argument: 'price'
+price
+unhashable type: 'I'
+J(name='z', price=1.0, qty=0, tags=[], extra=9)
+### stops with no error
+### program 117
+def f(a,b=2,*c,d,e=5,**g): return (a,b,c,d,e,g)
+print(f(1,d=4), f(1,2,3,4,d=0,z=1))
+for call in ["f()","f(1)","f(1,d=1,a=2)"]:
+    try:
+        if call=="f()": f()
+        elif call=="f(1)": f(1)
+        else: f(1,d=1,**{"a":2})
+    except TypeError as e: print(e)
+def g(a,b,c): pass
+for a in [(),(1,),(1,2,3,4)]:
+    try: g(*a)
+    except TypeError as e: print(e)
+def h(a,b=1): pass
+try: h(1,2,3)
+except TypeError as e: print(e)
+class K:
+    def m(self,x): pass
+try: K().m()
+except TypeError as e: print(e)
+try: K().m(1,2)
+except TypeError as e: print(e)
+try: K(1)
+except TypeError as e: print(e)
+try: print(sorted([3,2],reverse=True,key=lambda x:x))
+except TypeError as e: print(e)
+### prints
+(1, 2, (), 4, 5, {}) (1, 2, (3, 4), 0, 5, {'z': 1})
+f() missing 1 required positional argument: 'a'
+f() missing 1 required keyword-only argument: 'd'
+f() got multiple values for argument 'a'
+g() missing 3 required positional arguments: 'a', 'b', and 'c'
+g() missing 2 required positional arguments: 'b' and 'c'
+g() takes 3 positional arguments but 4 were given
+h() takes from 1 to 2 positional arguments but 3 were given
+K.m() missing 1 required positional argument: 'x'
+K.m() takes 2 positional arguments but 3 were given
+K() takes no arguments
+[3, 2]
+### stops with no error
+### program 118
+print("%5.2f|%-8s|%08.3f|%+d|%x|%o|%e|%g|%c|%r|%5s|%%" % (3.14159,"ab",3.14159,5,255,8,12345.678,0.0001,"z","q","x"))
+print("%(a)s-%(b)03d" % {"a":1,"b":2}, "%s" % (1,), "%s %s" % ("a",[1]), "%d" % 3.99, "%i" % 7, "%*d" % (5,42))
+for a in ["'%d' % 'x'"]:
+    try: "%d" % "x"
+    except TypeError as e: print(e)
+    try: "%s %s" % ("a",)
+    except TypeError as e: print(e)
+    try: "%s" % (1,2)
+    except TypeError as e: print(e)
+### prints
+ 3.14|ab      |0003.142|+5|ff|10|1.234568e+04|0.0001|z|'q'|    x|%
+1-002 1 a [1] 3 7    42
+%d format: a real number is required, not str
+not enough arguments for format string
+not all arguments converted during string formatting
+### stops with no error
+### program 119
+print("{:>8} {:<8}|{:^8}|{:08.3f} {:+,} {:,.2f} {:.0%} {:#b} {:c}".format("a","b","c",3.14159,1234567,9876.543,0.256,5,65))
+print("{0[1]} {1.real} {name!r:>6} {{}}".format([1,2],5,name="x"), "{:{w}.{p}f}".format(2.71828,w=8,p=2), "{a}{b}".format(a=1,b=2), "{x}".format_map({"x":3}))
+try: "{} {}".format(1)
+except IndexError as e: print(e)
+try: "{z}".format(a=1)
+except KeyError as e: print(e)
+### prints
+       a b       |   c    |0003.142 +1,234,567 9,876.54 26% 0b101 A
+2 5    'x' {}     2.72 12 3
+Replacement index 1 out of range for positional args tuple
+'z'
+### stops with no error
+### program 120
+print(f"{'a' if True else 'b'} {1+1=} {[x for x in range(3)]} {{'k': 1}['k']} {'x'!r} {3:>{5}} {'nested ' + f'{1+1}'} {1e3:,.1f} {-0.0} {1_000:,}")
+d={"a":{"b":1}}; print(f"{d['a']['b']} {d["a"]}"); print(f'{"=" * 10}'); print(rf"\d{1}", f"\{1}" if False else "")
+import datetime as dt; x=dt.date(2026,1,2); print(f"{x:%d.%m.%Y} {x!r} {x}")
+### prints
+### stops with SyntaxError
+### program 121
+import sys
+print("a", file=sys.stderr) if False else None
+data=[3,1,2]
+print(sorted(data)[len(data)//2], [i for i,_ in enumerate(data)], *map(lambda x:x+1,data), sep=";")
+### prints
+2;[0, 1, 2];4;2;3
+### stops with no error
+### program 122
+d={"x":1,"y":2}
+k=d.keys(); print(list(k), list(k), len(k), "x" in k); d["z"]=3; print(k, d.items(), d.values()); print(k & {"x"}, {"a":1}.items() == {"a":1}.items(), sorted(k-{"x"}))
+for a,(b,c) in enumerate(d.items()): print(a,b,c)
+print(max(d.values()), sum(d.values()), max(d,key=d.get), min(d.items(), key=lambda t:t[1]), {v:k for k,v in d.items()}, dict(sorted(d.items(), key=lambda x:-x[1])), list(reversed(d)))
+d|={"q":0}; print(d); d2=dict(a=1,**{"b":2}); print(d2, d2=={"b":2,"a":1}); print(dict([("a",1),["b",2]]))
+try: dict([1,2])
+except TypeError as e: print(e)
+try: dict(["abc"])
+except ValueError as e: print(e)
+### prints
+['x', 'y'] ['x', 'y'] 2 True
+dict_keys(['x', 'y', 'z']) dict_items([('x', 1), ('y', 2), ('z', 3)]) dict_values([1, 2, 3])
+{'x'} True ['y', 'z']
+0 x 1
+1 y 2
+2 z 3
+3 6 z ('x', 1) {1: 'x', 2: 'y', 3: 'z'} {'z': 3, 'y': 2, 'x': 1} ['z', 'y', 'x']
+{'x': 1, 'y': 2, 'z': 3, 'q': 0}
+{'a': 1, 'b': 2} True
+{'a': 1, 'b': 2}
+cannot convert dictionary update sequence element #0 to a sequence
+dictionary update sequence element #0 has length 3; 2 is required
+### stops with no error
+### program 123
+from collections import Counter, deque, defaultdict
+c=Counter(a=3,b=1); c["z"]+=2; c.subtract({"a":1}); print(c, c.total(), Counter("aab")|Counter("bbc"), Counter("aab")&Counter("abb"), +Counter(a=-1,b=2), Counter([1,1,2]).most_common(), list(c.elements()), c.items(), Counter("ab")==Counter("ba"), "q" in c, c["q"]); del c["a"]; print(c)
+d=defaultdict(int); d["a"]+=1; d2=defaultdict(lambda:[0]); d2["x"].append(1); print(d, dict(d2), d.get("nope"), len(d), d==({"a":1})); print(defaultdict(set))
+q=deque(maxlen=2); q.extend([1,2,3]); print(q, 2 in q, q[-1], list(reversed(q)), deque([1,2])==deque([1,2]), deque("abc")); q=deque([1,2,3]); q.rotate(-1); q.insert(1,9); del q[0]; q.remove(3); print(q, q.count(1), q.index(1), q.maxlen); 
+try: deque().popleft()
+except IndexError as e: print(e)
+### prints
+Counter({'a': 2, 'z': 2, 'b': 1}) 5 Counter({'a': 2, 'b': 2, 'c': 1}) Counter({'a': 1, 'b': 1}) Counter({'b': 2}) [(1, 2), (2, 1)] ['a', 'a', 'b', 'z', 'z'] dict_items([('a', 2), ('b', 1), ('z', 2)]) True False 0
+Counter({'z': 2, 'b': 1})
+defaultdict(<class 'int'>, {'a': 1}) {'x': [0, 1]} None 1 True
+defaultdict(<class 'set'>, {})
+deque([2, 3], maxlen=2) True 3 [3, 2] True deque(['a', 'b', 'c'])
+deque([9, 1]) 1 1 None
+pop from an empty deque
+### stops with no error
+### program 124
+print(1.0//0.1, 1.0%0.1, -7.5//2, -7.5%2, 7.5//-2, 7.5%-2, 0.3%0.1, 5.0//0.7, 1e300//1e-10 if False else 1, divmod(-7.5,2), divmod(7,-2), 2**0.5, 2.0**3, (-8)**(1/3) if False else 0, 10**-2, 0.1**2, 7//2.0, -0.0//1, 3%-1.5)
+print(2**63, 2**64-1, -2**63, 9007199254740993, 9007199254740992+1, 9007199254740993==9007199254740992.0, 9007199254740993>9007199254740992.0, 10**22/10**2, 10**400//10**398, 10**400/10**399, 3**100/3**99, 1/10**5, (2**70)%1000, -(2**70)//3, 2**70>>3, 1<<70, ~(2**65), (2**65)&(2**64+1))
+print(int(2.9e18), int(1e22), float(2**60), 2**60+0.0, round(2.5e15+0.5), round(-0.5), round(0.5), round(1.5), round(0.125,2), round(2.345,2), round(1e300,2), round(12345,-2), round(15,-1), round(25,-1), round(-15,-1), round(1.0), round(5.55,1))
+try: 2.0**10000
+except OverflowError as e: print(e)
+try: float(10**400)
+except OverflowError as e: print(e)
+try: 10**400*1.0
+except OverflowError as e: print(e)
+try: int(float("inf"))
+except OverflowError as e: print(e)
+try: 0.0**-1
+except ZeroDivisionError as e: print(e)
+try: 0**-1
+except ZeroDivisionError as e: print(e)
+try: 1%0
+except ZeroDivisionError as e: print(e)
+try: 1.0%0
+except ZeroDivisionError as e: print(e)
+try: 1.0//0
+except ZeroDivisionError as e: print(e)
+### prints
+9.0 0.09999999999999995 -4.0 0.5 -4.0 -0.5 0.09999999999999998 7.0 1 (-4.0, 0.5) (-4, -1) 1.4142135623730951 8.0 0 0.01 0.010000000000000002 3.0 -0.0 -0.0
+9223372036854775808 18446744073709551615 -9223372036854775808 9007199254740993 9007199254740993 False True 1e+20 100 10.0 3.0 1e-05 424 -393530540239137101142 147573952589676412928 1180591620717411303424 -36893488147419103233 0
+2900000000000000000 10000000000000000000000 1.152921504606847e+18 1.152921504606847e+18 2500000000000000 0 0 2 0.12 2.35 1e+300 12300 20 20 -20 1 5.5
+(34, 'Numerical result out of range')
+int too large to convert to float
+int too large to convert to float
+cannot convert float infinity to integer
+0.0 cannot be raised to a negative power
+0.0 cannot be raised to a negative power
+integer modulo by zero
+float modulo by zero
+float floor division by zero
+### stops with no error
+### program 125
+print("Hello, World"[::2], "abc"*0, "abc"[5:], "abc"[-10:2], "a-b-c".rsplit("-",1), "a b  c".split(" "), " a b ".split(), "a,b".split(",",0), "".split(), "".split(","), "x".join(""), "aXbX".strip("X"), "xxaxx".strip("x"), "abc".find(""), "abab".count("ab"), "aaa".count("aa"), "abc".replace("","-"), "it's a dog's life".title(), "hELLO wORLD".capitalize(), "élan vital".title(), "ß".upper(), "ǅ".lower(), "I".lower(), "abc" < "abd", "Z" < "a", "a\nb\r\nc".splitlines(), "a\nb".splitlines(True))
+print("42".isdigit(), "-4".isdigit(), "4.2".isnumeric(), "".isalpha(), "aB".isupper(), "AB1".isupper(), "ab ".islower(), "a_1".isidentifier(), "1a".isidentifier(), "\t".isspace(), "Title Case".istitle(), "abc".isascii(), "é".isascii(), "½".isnumeric(), "²".isdigit())
+print("-42".zfill(6), "42".zfill(1), "abc".center(8), "|"+"abc".center(8)+"|", "|"+"ab".center(5)+"|", "|"+"abc".center(6,"*")+"|", "a".ljust(3,".")+"a".rjust(3,"."), "ab\tc".expandtabs(), "abc".index("c"), "hello".rindex("l"), "hello".find("l",3), "hello".find("l",0,2), "hello".startswith("ell",1), "hello".endswith("ell",0,4), "a.b.c".rpartition("."), "abc".partition("z"))
+### prints
+Hlo ol   ab ['a-b', 'c'] ['a', 'b', '', 'c'] ['a', 'b'] ['a,b'] [] ['']  aXb a 0 2 1 -a-b-c- It'S A Dog'S Life Hello world Élan Vital SS ǆ i True True ['a', 'b', 'c'] ['a\n', 'b']
+True False False False False True True True False True True True False True True
+-00042 42   abc    |  abc   | |  ab | |*abc**| a....a ab      c 2 3 3 -1 True True ('a.b', '.', 'c') ('abc', '', '')
+### stops with no error
+### program 126
+import re
+print(re.findall(r"[A-Z]\w*","Hello big World Éa"), re.sub(r"(\w+) (\w+)",r"\2 \1","ab cd ef gh"), re.sub(r"\d",lambda m:str(int(m.group())*2),"a1b2"), re.split(r"(-)","a-b-c"), re.split(r"\s*,\s*","a , b,c",maxsplit=1), re.match(r"(?P<y>\d{4})-(?P<m>\d\d)","2026-12").groupdict(), re.search("b","abc").span(), re.search("z","abc"), re.compile(r"a+",re.I).findall("aAbaa"), [m.start() for m in re.finditer("a","banana")], re.fullmatch(r"\w+@\w+\.com","me@x.com") is not None, re.sub("a*","-","baac"), re.escape("a.b*c"), re.findall(r"(\w)(\d)","a1 b2"), re.findall(r"^\w+","a b\nc d",re.M), re.search(r"\bcat\b","a cat!"), re.subn("a","b","aaa",count=2), re.match(r"a$","a\n"), re.findall(r"[\w.-]+@[\w-]+","x.y@z-a q"), re.findall(r"\$\d+","$5 $10"))
+m=re.match(r"(a)(b)?","ac"); print(m.groups(), m.group(0,1), m[1], m.end(), m.group(2), m.start(2))
+try: m.group(5)
+except IndexError as e: print(e)
+if m := re.search(r"(\d+)", "abc 42"): print(m[1])
+### prints
+['Hello', 'World'] cd ab gh ef a2b4 ['a', '-', 'b', '-', 'c'] ['a', 'b,c'] {'y': '2026', 'm': '12'} (1, 2) None ['aA', 'aa'] [1, 3, 5] True -b--c- a\.b\*c [('a', '1'), ('b', '2')] ['a', 'c'] <re.Match object; span=(2, 5), match='cat'> ('bba', 2) <re.Match object; span=(0, 1), match='a'> ['x.y@z-a'] ['$5', '$10']
+('a', None) ('a', 'a') a 1 None -1
+no such group
+42
+### stops with no error
+### program 127
+with open("t.txt","w") as f: f.write("b\na\n"); f.write("c")
+with open("t.txt") as f: print(f.read())
+with open("t.txt") as f:
+    for line in f: print(line.rstrip(), end=",")
+print()
+with open("t.txt","a") as f: f.write("\nd"); print("e", file=f)
+print(open("t.txt").readlines())
+with open("t.txt") as f: print(sorted(l.strip() for l in f), f.closed)
+print(f.closed)
+import csv, json
+with open("s.csv","w",newline="") as f:
+    w=csv.DictWriter(f,fieldnames=["name","home"]); w.writeheader(); w.writerow({"name":"Harry, J","home":'x "y"'}); w.writerow({"name":"Ron","home":1})
+with open("s.csv") as f:
+    for r in csv.DictReader(f): print(r["name"], r["home"], r)
+with open("s.csv") as f: print(list(csv.reader(f)))
+with open("a.json","w") as f: json.dump({"a":1},f)
+with open("a.json") as f: print(json.load(f))
+try: open("nope.txt")
+except FileNotFoundError as e: print("no", e)
+import os if False else None
+### prints
+### stops with SyntaxError
+### program 128
+with open("t2.txt","w") as f: f.write("b\na\n"); f.write("c")
+with open("t2.txt") as f: print(f.read())
+with open("t2.txt") as f:
+    for line in f: print(line.rstrip(), end=",")
+print()
+with open("t2.txt","a") as f: f.write("\nd"); print("e", file=f)
+print(open("t2.txt").readlines())
+with open("t2.txt") as f: print(sorted(l.strip() for l in f), f.closed)
+print(f.closed)
+import csv, json
+with open("s2.csv","w",newline="") as f:
+    w=csv.DictWriter(f,fieldnames=["name","home"]); w.writeheader(); w.writerow({"name":"Harry, J","home":'x "y"'}); w.writerow({"name":"Ron","home":1})
+with open("s2.csv") as f:
+    for r in csv.DictReader(f): print(r["name"], r["home"], r)
+with open("s2.csv") as f: print(list(csv.reader(f)))
+with open("a2.json","w") as f: json.dump({"a":1},f)
+with open("a2.json") as f: print(json.load(f))
+try: open("nope.txt")
+except FileNotFoundError as e: print("no", e)
+### prints
+b
+a
+c
+b,a,c,
+['b\n', 'a\n', 'c\n', 'de\n']
+['a', 'b', 'c', 'de'] False
+True
+Harry, J x "y" {'name': 'Harry, J', 'home': 'x "y"'}
+Ron 1 {'name': 'Ron', 'home': '1'}
+[['name', 'home'], ['Harry, J', 'x "y"'], ['Ron', '1']]
+{'a': 1}
+no [Errno 2] No such file or directory: 'nope.txt'
+### stops with no error
+### program 129
+def f():
+    try: yield 1; yield 2
+    finally: print("closed")
+g=f(); print(next(g)); g.close(); print(list(g))
+def h():
+    while True:
+        try: x=yield
+        except ValueError as e: print("caught",e); yield "r"
+g=h(); next(g); print(g.throw(ValueError("v")))
+def avg():
+    t=n=0; r=None
+    while True:
+        x=yield r; t+=x; n+=1; r=t/n
+a=avg(); next(a); print(a.send(10), a.send(20))
+def flat(x):
+    for i in x:
+        if isinstance(i,list): yield from flat(i)
+        else: yield i
+print(list(flat([1,[2,[3,4]],5])))
+from itertools import islice, count, takewhile, cycle, accumulate, chain
+def primes():
+    n=2; seen=[]
+    while True:
+        if all(n%p for p in seen): seen.append(n); yield n
+        n+=1
+print(list(islice(primes(),8)), sum(takewhile(lambda x:x<20, primes())), list(islice(cycle("ab"),5)), list(islice(count(1,0.5),3)), list(islice(accumulate(count(1)),4)), next(iter({}), "none"))
+### prints
+1
+closed
+[]
+caught v
+r
+10.0 15.0
+[1, 2, 3, 4, 5]
+[2, 3, 5, 7, 11, 13, 17, 19] 77 ['a', 'b', 'a', 'b', 'a'] [1, 1.5, 2.0] [1, 3, 6, 10] none
+### stops with no error
+### program 130
+from contextlib import contextmanager, suppress
+@contextmanager
+def tag(n):
+    print(f"<{n}>")
+    try: yield n
+    except ValueError as e: print("handled", e)
+    finally: print(f"</{n}>")
+with tag("a") as t: print(t)
+with tag("b"): raise ValueError("x")
+with suppress(KeyError): {}["a"]
+try:
+    with tag("c"): raise KeyError("k")
+except KeyError as e: print("out", e)
+### prints
+<a>
+a
+</a>
+<b>
+handled x
+</b>
+<c>
+</c>
+out 'k'
+### stops with no error
+### program 131
+try:
+    try: raise ValueError("a")
+    except ValueError as e: raise TypeError("b")
+except TypeError as e: print(repr(e.__context__), e.__cause__)
+def f():
+    try: raise KeyError("x")
+    except KeyError: raise
+try: f()
+except KeyError as e: print("re", e.args)
+try: raise
+except RuntimeError as e: print(e)
+try: raise 5
+except TypeError as e: print(e)
+e=1
+try: 1/0
+except ZeroDivisionError as e: pass
+try: e
+except NameError as x: print(x)
+class E1(Exception):
+    def __str__(self): return "custom"
+try: raise E1("a","b")
+except E1 as z: print(z, z.args, repr(z))
+print(ValueError("a")==ValueError("a"), str(ValueError()), str(ValueError(1,2)), repr(ValueError("q")), KeyError("k"))
+### prints
+ValueError('a') None
+re ('x',)
+No active exception to reraise
+exceptions must derive from BaseException
+name 'e' is not defined
+custom ('a', 'b') E1('a', 'b')
+False  (1, 2) ValueError('q') 'k'
+### stops with no error
+### program 132
+def a(x: int) -> str:
+    "d"
+    return str(x)
+print(a.__name__, a.__doc__, a(1), callable(a), a.__defaults__, (lambda x=1:x).__defaults__)
+a.count=0; a.count+=1; print(a.count)
+import functools
+@functools.lru_cache(maxsize=None)
+def sq(x): return x*x
+sq(2); sq(2); print(sq.cache_info())
+print(functools.reduce(lambda a,b:a+b,[1,2],10), functools.partial(int,base=2)("101"))
+### prints
+a d 1 True None (1,)
+1
+CacheInfo(hits=1, misses=1, maxsize=None, currsize=1)
+13 5
+### stops with no error
+### program 133
+def move(n,a,b,c):
+    if n==0: return 0
+    return move(n-1,a,c,b)+1+move(n-1,c,b,a)
+print(move(8,"A","B","C"))
+def collatz(n):
+    s=0
+    while n!=1: n = n//2 if n%2==0 else 3*n+1; s+=1
+    return s
+print(max(range(1,500), key=collatz))
+def perm(s): return [s] if len(s)<2 else [c+p for i,c in enumerate(s) for p in perm(s[:i]+s[i+1:])]
+print(perm("abc"))
+### prints
+255
+327
+['abc', 'acb', 'bac', 'bca', 'cab', 'cba']
+### stops with no error
+### program 134
+matrix=[[1,2,3],[4,5,6]]
+print([[r[i] for r in matrix] for i in range(3)], list(zip(*matrix)), [x for r in matrix for x in r if x%2], [[0]*2]*2, sum((r for r in matrix), []))
+m=[[0]*2]*2; m[0][0]=1; print(m)
+for i in range(1,4): print(" "*(3-i)+"*"*(2*i-1))
+for i in range(3):
+    for j in range(3):
+        if j==2: break
+        print(i*j, end=" ")
+print()
+### prints
+[[1, 4], [2, 5], [3, 6]] [(1, 4), (2, 5), (3, 6)] [1, 3, 5] [[0, 0], [0, 0]] [1, 2, 3, 4, 5, 6]
+[[1, 0], [1, 0]]
+  *
+ ***
+*****
+0 0 0 1 0 2 
+### stops with no error
+### program 135
+if x = 5:
+    pass
+### prints
+### stops with SyntaxError
+### program 136
+print("a" "b" 5)
+### prints
+### stops with SyntaxError
+### program 137
+x = [1, 2
+print(x)
+### prints
+### stops with SyntaxError
+### program 138
+print((1, 2]
+### prints
+### stops with SyntaxError
+### program 139
+def f(a, a): pass
+### prints
+### stops with SyntaxError
+### program 140
+def f(a=1, b): pass
+### prints
+### stops with SyntaxError
+### program 141
+while True
+    x = 1
+### prints
+### stops with SyntaxError
+### program 142
+if True:
+x = 1
+### prints
+### stops with IndentationError
+### program 143
+if True:
+    x = 1
+      y = 2
+### prints
+### stops with IndentationError
+### program 144
+if True:
+    x = 1
+  y = 2
+### prints
+### stops with IndentationError
+### program 145
+"abc" = 5
+### prints
+### stops with SyntaxError
+### program 146
+f() = 3
+### prints
+### stops with SyntaxError
+### program 147
+None = 1
+### prints
+### stops with SyntaxError
+### program 148
+x + 1 = 2
+### prints
+### stops with SyntaxError
+### program 149
+for i in range(3): print(i)
+else print(1)
+### prints
+### stops with SyntaxError
+### program 150
+x = 5 +
+### prints
+### stops with SyntaxError
+### program 151
+elif True: pass
+### prints
+### stops with SyntaxError
+### program 152
+print("hi"
+### prints
+### stops with SyntaxError
+### program 153
+s = 'it's'
+### prints
+### stops with SyntaxError
+### program 154
+continue
+### prints
+### stops with SyntaxError
+### program 155
+def f():
+    yield 1
+    return 2
+x = 08
+### prints
+### stops with SyntaxError
+### program 156
+a = 1
+if a == 1:
+    print("x")
+    else:
+    print("y")
+### prints
+### stops with SyntaxError
+### program 157
+yield 5
+### prints
+### stops with SyntaxError
+### program 158
+print(f"{a b}")
+### prints
+### stops with SyntaxError
+### program 159
+print(f"{}")
+### prints
+### stops with SyntaxError
+### program 160
+x = {1: 2, 3}
+### prints
+### stops with SyntaxError
+### program 161
+import
+### prints
+### stops with SyntaxError
+### program 162
+from math import
+### prints
+### stops with SyntaxError
+### program 163
+def
+### prints
+### stops with SyntaxError
+### program 164
+x = 1 if 2
+### prints
+### stops with SyntaxError
+### program 165
+lambda x: 
+### prints
+### stops with SyntaxError
+### program 166
+try:
+    x = 1
+print(x)
+### prints
+### stops with SyntaxError
+### program 167
+print('a)
+### prints
+### stops with SyntaxError
+### program 168
+x = """abc
+### prints
+### stops with SyntaxError
+### program 169
+@
+def f(): pass
+### prints
+### stops with SyntaxError
+### program 170
+x == 1 = 2
+### prints
+### stops with SyntaxError
+### program 171
+del 5
+### prints
+### stops with SyntaxError
+### program 172
+class A
+    pass
+### prints
+### stops with SyntaxError

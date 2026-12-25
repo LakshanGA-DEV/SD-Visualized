@@ -1,11 +1,14 @@
 // Reads Python source and builds a syntax tree. Covers the part of Python the lessons and the playground need.
 
 export class PySyntaxError extends Error {
-  constructor(msg: string, public line: number) { super(msg) }
+  constructor(msg: string, public line: number, public kind = 'SyntaxError') { super(msg) }
 }
 export type FPart = string | { e: Expr; conv: string; spec: FPart[] | null; src: string }
 export interface Comp { target: Expr; iter: Expr; ifs: Expr[] }
 export interface Param { name: string; def: Expr | null; kind: 'pos' | 'star' | 'kw' | 'dstar' }
+export type Pat =
+  | { t: 'plit'; e: Expr } | { t: 'pcap'; id: string | null } | { t: 'pstar'; id: string | null } | { t: 'pseq'; items: Pat[] } | { t: 'pmap'; items: [Expr, Pat][]; rest: string | null }
+  | { t: 'pcls'; f: Expr; args: Pat[]; kw: [string, Pat][] } | { t: 'por'; alts: Pat[] } | { t: 'pas'; p: Pat; id: string }
 export type Expr =
   | { t: 'num'; v: number | bigint; float: boolean }
   | { t: 'str'; v: string } | { t: 'bytes'; v: number[] } | { t: 'fstr'; parts: FPart[] }
@@ -29,10 +32,11 @@ export type Expr =
 export type Stmt = { line: number } & (
   | { t: 'expr'; e: Expr } | { t: 'assign'; targets: Expr[]; e: Expr } | { t: 'aug'; target: Expr; op: string; e: Expr } | { t: 'ann'; target: Expr; e: Expr | null }
   | { t: 'if'; c: Expr; a: Stmt[]; b: Stmt[] } | { t: 'while'; c: Expr; a: Stmt[]; b: Stmt[] } | { t: 'for'; target: Expr; iter: Expr; a: Stmt[]; b: Stmt[] }
-  | { t: 'def'; name: string; params: Param[]; body: Stmt[]; decos: Expr[]; gen: boolean }
+  | { t: 'def'; name: string; params: Param[]; body: Stmt[]; decos: Expr[]; gen: boolean; pos: number }
   | { t: 'class'; name: string; bases: Expr[]; body: Stmt[]; decos: Expr[] }
-  | { t: 'return'; e: Expr | null } | { t: 'raise'; e: Expr | null } | { t: 'del'; targets: Expr[] } | { t: 'assert'; c: Expr; m: Expr | null }
+  | { t: 'return'; e: Expr | null } | { t: 'raise'; e: Expr | null; from: Expr | null } | { t: 'del'; targets: Expr[] } | { t: 'assert'; c: Expr; m: Expr | null }
   | { t: 'try'; body: Stmt[]; handlers: { type: Expr | null; name: string | null; body: Stmt[]; line: number }[]; orelse: Stmt[]; final: Stmt[] }
+  | { t: 'match'; e: Expr; cases: { pat: Pat; guard: Expr | null; body: Stmt[]; line: number }[] }
   | { t: 'with'; items: { e: Expr; as: Expr | null }[]; body: Stmt[] }
   | { t: 'import'; names: [string, string][] } | { t: 'from'; mod: string; names: [string, string][] }
   | { t: 'global' | 'nonlocal'; names: string[] } | { t: 'pass' | 'break' | 'continue' })
@@ -43,7 +47,8 @@ const OPS = ['**=', '//=', '>>=', '<<=', '...', '**', '//', '>>', '<<', '<=', '>
 const ESC: Record<string, string> = { n: '\n', t: '\t', r: '\r', '\\': '\\', "'": "'", '"': '"', '0': '\0', a: '\x07', b: '\b', f: '\f', v: '\v', '\n': '' }
 
 function unescape(s: string, line: number): string {
-  return s.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|[\s\S])/g, (all, c: string) => {
+  return s.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|[0-7]{1,3}|[\s\S])/g, (all, c: string) => {
+    if (/^[0-7]+$/.test(c)) return String.fromCharCode(parseInt(c, 8))
     if (c.length > 1) { const n = parseInt(c.slice(1), 16); if (n > 0x10ffff) throw new PySyntaxError('unknown character in string', line); return String.fromCodePoint(n) }
     return ESC[c] ?? all
   })
@@ -72,7 +77,7 @@ export function parseF(src: string, raw: boolean, line: number): FPart[] {
     if (j >= src.length) throw new PySyntaxError("f-string: expecting '}'", line)
     let text = src.slice(i + 1, j), conv = '', spec: FPart[] | null = null, dbg = ''
     if (/[^=!<>]=\s*$/.test(text)) { dbg = text; text = text.replace(/=\s*$/, '') }
-    if (!text.trim()) throw new PySyntaxError('f-string: empty expression not allowed', line)
+    if (!text.trim()) throw new PySyntaxError("f-string: valid expression required before '}'", line)
     if (src[j] === '!') { conv = src[j + 1]; j += 2 }
     if (src[j] === ':') {
       let k = j + 1, d2 = 0
@@ -110,6 +115,7 @@ function endOfString(s: string, from: number, q: string, f: boolean): number {
 function tokenize(src: string, comments: Map<number, string> | null, base = 1): Tok[] {
   const toks: Tok[] = [], stack = [0]
   let i = 0, line = base, paren = 0, fresh = true
+  const open: { c: string; line: number }[] = []
   const fail = (m: string): never => { throw new PySyntaxError(m, line) }
   while (i < src.length) {
     if (fresh && !paren) {
@@ -122,7 +128,7 @@ function tokenize(src: string, comments: Map<number, string> | null, base = 1): 
       i = j; fresh = false
       if (w > stack[stack.length - 1]) { stack.push(w); toks.push({ k: 'in', v: '', line }) }
       while (w < stack[stack.length - 1]) { stack.pop(); toks.push({ k: 'out', v: '', line }) }
-      if (w !== stack[stack.length - 1]) fail('unindent does not match any outer indentation level')
+      if (w !== stack[stack.length - 1]) throw new PySyntaxError('unindent does not match any outer indentation level', line, 'IndentationError')
     }
     const c = src[i]
     if (c === '\n') { if (!paren) { toks.push({ k: 'nl', v: '\n', line }); fresh = true } i++; line++; continue }
@@ -132,7 +138,7 @@ function tokenize(src: string, comments: Map<number, string> | null, base = 1): 
     const m = /^([fFrRbB]{0,2})('''|"""|'|")/.exec(src.slice(i, i + 5))
     if (m) {
       const pre = m[1].toLowerCase(), q = m[2], from = i + m[0].length, f = pre.includes('f'), r = pre.includes('r'), end = endOfString(src, from, q, f)
-      if (end < 0) fail('unterminated string literal')
+      if (end < 0) fail(q.length === 3 ? `unterminated triple-quoted string literal (detected at line ${src.split('\n').length})` : `unterminated ${f ? 'f-string' : 'string'} literal (detected at line ${line})`)
       const body = src.slice(from, end), at = line
       let e: Expr
       if (f) e = { t: 'fstr', parts: parseF(body, r, line) }
@@ -142,6 +148,8 @@ function tokenize(src: string, comments: Map<number, string> | null, base = 1): 
     }
     const n = /^(0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(\d[\d_]*)?\.?\d[\d_]*\.?(?!\.)([eE][+-]?\d+)?)/.exec(src.slice(i, i + 80))
     if (n && /[\d.]/.test(c) && /\d/.test(n[0]) && (c !== '.' || /\d/.test(src[i + 1] ?? ''))) {
+      if (/[\p{L}_]/u.test(src[i + n[0].length] ?? '') && !/^(?:if|or|and|in|is|else|for|not)\b/.test(src.slice(i + n[0].length))) fail(/^[jJ](?![\p{L}\p{N}_])/u.test(src.slice(i + n[0].length)) ? 'complex numbers are not available in this Python' : 'invalid decimal literal')
+      if (/^0\d*[1-9]/.test(n[0]) && /^\d+$/.test(n[0])) fail('leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers')
       const s = n[0].replace(/_/g, ''), hex = /^0[xXbBoO]/.test(s), float = !hex && /[.eE]/.test(s)
       const big = float ? 0n : BigInt(s.toLowerCase())
       toks.push({ k: 'num', v: s, line, e: { t: 'num', float, v: float ? Number(s) : big <= 9007199254740991n ? Number(big) : big } }); i += n[0].length; continue
@@ -149,11 +157,11 @@ function tokenize(src: string, comments: Map<number, string> | null, base = 1): 
     const id = /^[\p{L}_][\p{L}\p{N}_]*/u.exec(src.slice(i, i + 80))
     if (id) { toks.push({ k: 'name', v: id[0], line }); i += id[0].length; continue }
     const op = OPS.find(o => src.startsWith(o, i)) ?? fail(`invalid character '${c}'`)
-    if ('([{'.includes(op)) paren++
-    if (')]}'.includes(op) && --paren < 0) fail(`unmatched '${op}'`)
+    if ('([{'.includes(op)) { paren++; open.push({ c: op, line }) }
+    if (')]}'.includes(op)) { const o = open.pop(); if (--paren < 0 || !o) fail(`unmatched '${op}'`); else if ('([{'.indexOf(o.c) !== ')]}'.indexOf(op)) fail(`closing parenthesis '${op}' does not match opening parenthesis '${o.c}'${o.line === line ? '' : ` on line ${o.line}`}`) }
     toks.push({ k: 'op', v: op, line }); i += op.length
   }
-  if (paren) fail('a bracket was never closed')
+  if (paren) throw new PySyntaxError(`'${open[open.length - 1].c}' was never closed`, open[open.length - 1].line)
   if (toks.length && toks[toks.length - 1].k !== 'nl') toks.push({ k: 'nl', v: '\n', line })
   while (stack.length > 1) { stack.pop(); toks.push({ k: 'out', v: '', line }) }
   toks.push({ k: 'end', v: 'end of file', line })
@@ -163,23 +171,25 @@ function tokenize(src: string, comments: Map<number, string> | null, base = 1): 
 class Parser {
   i = 0
   private gens: boolean[] = [false]
+  private loops = 0
   constructor(private toks: Tok[]) {}
   get p(): Tok { return this.toks[this.i] }
   is(v: string) { const t = this.p; return (t.k === 'op' || t.k === 'name') && t.v === v }
   eat(v: string) { if (this.is(v)) { this.i++; return true } return false }
   fail(m = 'invalid syntax'): never { throw new PySyntaxError(m, this.p.line) }
-  need(v: string) { if (!this.eat(v)) this.fail(`expected '${v}'`) }
+  need(v: string) { if (this.eat(v)) return; if (v === ':' && this.is('=')) this.fail("invalid syntax. Maybe you meant '==' or ':=' instead of '='?"); if (')]}'.includes(v) && (this.p.k === 'num' || this.p.k === 'str' || (this.p.k === 'name' && !KEYWORDS.has(this.p.v)))) this.fail('invalid syntax. Perhaps you forgot a comma?'); this.fail(`expected '${v}'`) }
   name(): string { const t = this.p; if (t.k !== 'name' || KEYWORDS.has(t.v)) this.fail('expected a name'); this.i++; return t.v }
 
-  file(): Stmt[] { const out: Stmt[] = []; while (this.p.k !== 'end') { if (this.p.k === 'in') this.fail('unexpected indent'); out.push(...this.stmt()) } return out }
-  block(): Stmt[] {
+  file(): Stmt[] { const out: Stmt[] = []; while (this.p.k !== 'end') { if (this.p.k === 'in') this.indent(); out.push(...this.stmt()) } return out }
+  indent(m = 'unexpected indent'): never { throw new PySyntaxError(m, this.p.line, 'IndentationError') }
+  block(after = 'the colon', from = 0): Stmt[] {
     this.need(':')
     if (this.p.k !== 'nl') return this.simple()
     this.i++
-    if ((this.p.k as Tok['k']) !== 'in') this.fail('expected an indented block')
+    if ((this.p.k as Tok['k']) !== 'in') this.indent(`expected an indented block after ${after}${from ? ` on line ${from}` : ''}`)
     this.i++
     const out: Stmt[] = []
-    while ((this.p.k as Tok['k']) !== 'out') { if ((this.p.k as Tok['k']) === 'end') break; out.push(...this.stmt()) }
+    while ((this.p.k as Tok['k']) !== 'out') { if ((this.p.k as Tok['k']) === 'end') break; if ((this.p.k as Tok['k']) === 'in') this.indent(); out.push(...this.stmt()) }
     if ((this.p.k as Tok['k']) === 'out') this.i++
     return out
   }
@@ -201,71 +211,148 @@ class Parser {
       return [s]
     }
     if (w === 'if') { this.i++; return [this.ifRest(line)] }
-    if (w === 'while') { this.i++; const c = this.namedExpr(), a = this.block(); return [{ t: 'while', line, c, a, b: this.eat('else') ? this.block() : [] }] }
-    if (w === 'for') { this.i++; const target = this.targets(); this.need('in'); const iter = this.exprList(), a = this.block(); return [{ t: 'for', line, target, iter, a, b: this.eat('else') ? this.block() : [] }] }
+    if (w === 'while') { this.i++; const c = this.namedExpr(), a = this.loop("'while' statement", line); return [{ t: 'while', line, c, a, b: this.orElse() }] }
+    if (w === 'for') { this.i++; const target = this.targets(); this.need('in'); const iter = this.exprList(), a = this.loop("'for' statement", line); return [{ t: 'for', line, target, iter, a, b: this.orElse() }] }
+    if (w === 'async' && this.toks[this.i + 1].k === 'name') this.fail('async and await are not available in this Python')
+    if (w === 'match') { const m = this.match(line); if (m) return [m] }
     if (w === 'def') {
       this.i++
       const name = this.name()
+      this.typeParams()
       this.need('(')
       const params = this.params(')')
       this.need(')')
       if (this.eat('->')) this.expr()
       this.gens.push(false)
-      const body = this.block()
-      return [{ t: 'def', line, name, params, body, decos: [], gen: this.gens.pop()! }]
+      const loops = this.loops, pos = this.posOnly
+      this.loops = 0
+      const body = this.block('function definition', line)
+      this.loops = loops
+      return [{ t: 'def', line, name, params, body, decos: [], gen: this.gens.pop()!, pos }]
     }
     if (w === 'class') {
       this.i++
       const name = this.name(), bases: Expr[] = []
-      if (this.eat('(')) { while (!this.is(')')) { bases.push(this.expr()); if (!this.eat(',')) break } this.need(')') }
-      return [{ t: 'class', line, name, bases, body: this.block(), decos: [] }]
+      this.typeParams()
+      if (this.eat('(')) { while (!this.is(')')) { if (this.p.k === 'name' && this.toks[this.i + 1].v === '=') { const k = this.name(); this.i++; const v = this.expr(); if (k !== 'metaclass' || v.t !== 'name' || v.id !== 'ABCMeta') this.fail(`'${k}=' in a class header is not available here`) } else bases.push(this.expr()); if (!this.eat(',')) break } this.need(')') }
+      return [{ t: 'class', line, name, bases, body: this.block('class definition', line), decos: [] }]
     }
     if (w === 'try') {
       this.i++
-      const body = this.block(), handlers: Extract<Stmt, { t: 'try' }>['handlers'] = []
+      const body = this.block("'try' statement", line), handlers: Extract<Stmt, { t: 'try' }>['handlers'] = []
       while (this.is('except')) {
         const l = this.p.line; this.i++
         let type: Expr | null = null, name: string | null = null
         if (!this.is(':')) { type = this.expr(); if (this.eat('as')) name = this.name() }
-        handlers.push({ type, name, body: this.block(), line: l })
+        handlers.push({ type, name, body: this.block("'except' statement", l), line: l })
       }
-      const orelse = this.eat('else') ? this.block() : [], final = this.eat('finally') ? this.block() : []
+      const orelse = this.orElse(), l2 = this.p.line, final = this.eat('finally') ? this.block("'finally' statement", l2) : []
       if (!handlers.length && !final.length) this.fail("expected 'except' or 'finally' block")
       return [{ t: 'try', line, body, handlers, orelse, final }]
     }
     if (w === 'with') {
       this.i++
       const items: { e: Expr; as: Expr | null }[] = []
-      do { const e = this.expr(); items.push({ e, as: this.eat('as') ? this.unary() : null }) } while (this.eat(','))
-      return [{ t: 'with', line, items, body: this.block() }]
+      const one = () => { const e = this.expr(); items.push({ e, as: this.eat('as') ? this.unary() : null }) }, start = this.i
+      let grouped = false
+      if (this.eat('(')) { try { do { if (this.is(')')) break; one() } while (this.eat(',')); grouped = this.eat(')') && this.is(':') } catch { grouped = false } } // with (a as b, c as d):
+      if (!grouped) { this.i = start; items.length = 0; do one(); while (this.eat(',')) }
+      return [{ t: 'with', line, items, body: this.block("'with' statement", line) }]
     }
     return this.simple()
   }
-  ifRest(line: number): Stmt {
-    const c = this.namedExpr(), a = this.block(), l = this.p.line
-    if (this.eat('elif')) return { t: 'if', line, c, a, b: [this.ifRest(l)] }
-    return { t: 'if', line, c, a, b: this.eat('else') ? this.block() : [] }
+  ifRest(line: number, word = 'if'): Stmt {
+    const c = this.namedExpr(), a = this.block(`'${word}' statement`, line), l = this.p.line
+    if (this.eat('elif')) return { t: 'if', line, c, a, b: [this.ifRest(l, 'elif')] }
+    return { t: 'if', line, c, a, b: this.orElse() }
+  }
+  private orElse(): Stmt[] { const l = this.p.line; return this.eat('else') ? this.block("'else' statement", l) : [] }
+  private loop(what: string, line: number): Stmt[] { this.loops++; const b = this.block(what, line); this.loops--; return b }
+  /** def f[T](x: T) and class Box[T]: the part in brackets only matters to type checkers. */
+  private typeParams() { if (this.eat('[')) { let d = 1; while (d && this.p.k !== 'end') { if (this.is('[')) d++; else if (this.is(']')) d--; this.i++ } } }
+
+  // ---- match. It is only a keyword when a block with "case" follows, so names such as match = 3 keep working.
+  private match(line: number): Stmt | null {
+    const start = this.i
+    this.i++
+    let e: Expr
+    try { e = this.exprList() } catch { this.i = start; return null }
+    if (!this.is(':') || this.toks[this.i + 1].k !== 'nl' || this.toks[this.i + 2].k !== 'in' || this.toks[this.i + 3].v !== 'case') { this.i = start; return null }
+    this.i += 3
+    const cases: Extract<Stmt, { t: 'match' }>['cases'] = []
+    while (this.is('case')) {
+      const l = this.p.line
+      this.i++
+      const first = this.patStar(), items = [first]
+      let many = first.t === 'pstar'
+      while (this.eat(',')) { many = true; if (this.is(':') || this.is('if')) break; items.push(this.patStar()) }
+      const pat: Pat = many ? { t: 'pseq', items } : first
+      cases.push({ pat, guard: this.eat('if') ? this.namedExpr() : null, body: this.block("'case' statement", l), line: l })
+    }
+    if (this.p.k !== 'out') this.fail("expected 'case'")
+    this.i++
+    return { t: 'match', line, e, cases }
+  }
+  private capture(): string | null { const n = this.name(); return n === '_' ? null : n }
+  private patStar(): Pat { return this.eat('*') ? { t: 'pstar', id: this.capture() } : this.pat() }
+  private pat(): Pat {
+    const alts = [this.patOne()]
+    while (this.eat('|')) alts.push(this.patOne())
+    const p: Pat = alts.length > 1 ? { t: 'por', alts } : alts[0]
+    return this.eat('as') ? { t: 'pas', p, id: this.name() } : p
+  }
+  private patOne(): Pat {
+    const t = this.p
+    if (this.eat('(') || this.eat('[')) {
+      const end = t.v === '(' ? ')' : ']', items: Pat[] = []
+      let comma = false
+      while (!this.is(end)) { items.push(this.patStar()); if (!this.eat(',')) break; comma = true }
+      this.need(end)
+      return end === ')' && items.length === 1 && !comma && items[0].t !== 'pstar' ? items[0] : { t: 'pseq', items }
+    }
+    if (this.eat('{')) {
+      const items: [Expr, Pat][] = []
+      let rest: string | null = null
+      while (!this.is('}')) { if (this.eat('**')) rest = this.name(); else { const k = this.primary(); this.need(':'); items.push([k, this.pat()]) } if (!this.eat(',')) break }
+      this.need('}')
+      return { t: 'pmap', items, rest }
+    }
+    if (t.k === 'num' || t.k === 'str' || this.is('-') || t.v === 'None' || t.v === 'True' || t.v === 'False') return { t: 'plit', e: this.arith() }
+    const id = this.name()
+    if (!this.is('.') && !this.is('(')) return { t: 'pcap', id: id === '_' ? null : id }
+    let f: Expr = { t: 'name', id, line: t.line }
+    while (this.eat('.')) f = { t: 'attr', o: f, n: this.name(), line: t.line }
+    if (!this.eat('(')) return { t: 'plit', e: f }
+    const args: Pat[] = [], kw: [string, Pat][] = []
+    while (!this.is(')')) { if (this.p.k === 'name' && this.toks[this.i + 1].v === '=') { const n = this.name(); this.i++; kw.push([n, this.pat()]) } else args.push(this.pat()); if (!this.eat(',')) break }
+    this.need(')')
+    return { t: 'pcls', f, args, kw }
   }
   small(): Stmt {
     const line = this.p.line, w = this.p.k === 'name' ? this.p.v : ''
     const names = () => { const out = [this.name()]; while (this.eat(',')) out.push(this.name()); return out }
     switch (w) {
-      case 'pass': case 'break': case 'continue': this.i++; return { t: w, line }
-      case 'return': this.i++; return { t: 'return', line, e: this.p.k === 'nl' || this.is(';') ? null : this.exprList() }
-      case 'raise': { this.i++; const e = this.p.k === 'nl' ? null : this.expr(); if (this.eat('from')) this.expr(); return { t: 'raise', line, e } }
-      case 'del': { this.i++; const targets = [this.unary()]; while (this.eat(',')) targets.push(this.unary()); return { t: 'del', line, targets } }
+      case 'pass': case 'break': case 'continue': if (w !== 'pass' && !this.loops) this.fail(w === 'break' ? "'break' outside loop" : "'continue' not properly in loop"); this.i++; return { t: w, line }
+      case 'return': if (this.gens.length < 2) this.fail("'return' outside function"); this.i++; return { t: 'return', line, e: this.p.k === 'nl' || this.is(';') ? null : this.exprList() }
+      case 'raise': { this.i++; const e = this.p.k === 'nl' ? null : this.expr(); return { t: 'raise', line, e, from: this.eat('from') ? this.expr() : null } }
+      case 'del': { this.i++; const targets = [this.unary()]; while (this.eat(',')) { if (this.p.k === 'nl') break; targets.push(this.unary()) } targets.forEach(t => { if (!['name', 'attr', 'index', 'tuple', 'list'].includes(t.t)) this.fail(`cannot delete ${t.t === 'call' ? 'function call' : t.t === 'num' || t.t === 'str' ? 'literal' : 'expression'}`) }); return { t: 'del', line, targets } }
       case 'assert': { this.i++; const c = this.expr(); return { t: 'assert', line, c, m: this.eat(',') ? this.expr() : null } }
       case 'global': case 'nonlocal': this.i++; return { t: w, line, names: names() }
       case 'import': {
         this.i++
+        if (this.p.k === 'nl') this.fail("Expected one or more names after 'import'")
         const out: [string, string][] = []
         do { let n = this.name(); while (this.eat('.')) n += '.' + this.name(); out.push([n, this.eat('as') ? this.name() : n]) } while (this.eat(','))
         return { t: 'import', line, names: out }
       }
       case 'from': {
         this.i++
-        const mod = this.name(), out: [string, string][] = []
+        let mod = this.name()
+        const out: [string, string][] = []
+        while (this.eat('.')) mod += '.' + this.name()
         this.need('import')
+        if (this.p.k === 'nl') this.fail("Expected one or more names after 'import'")
+        if (this.eat('*')) return { t: 'from', line, mod, names: [['*', '*']] }
         const par = this.eat('(')
         do { if (this.is(')')) break; const n = this.name(); out.push([n, this.eat('as') ? this.name() : n]) } while (this.eat(','))
         if (par) this.need(')')
@@ -273,6 +360,7 @@ class Parser {
       }
     }
     const e = this.exprList()
+    if (e.t === 'name' && (e.id === 'print' || e.id === 'exec') && (this.p.k === 'str' || this.p.k === 'num' || (this.p.k === 'name' && !KEYWORDS.has(this.p.v)))) this.fail(`Missing parentheses in call to '${e.id}'. Did you mean ${e.id}(...)?`)
     if (this.eat(':')) { this.expr(); return { t: 'ann', line, target: e, e: this.eat('=') ? this.exprList() : null } }
     if (this.p.k === 'op' && /^(\*\*|\/\/|>>|<<|[-+*/%&|^])=$/.test(this.p.v)) { const op = this.p.v.slice(0, -1); this.i++; this.check(e, false); return { t: 'aug', line, target: e, op, e: this.exprList() } }
     if (this.is('=')) {
@@ -288,22 +376,29 @@ class Parser {
   check(e: Expr, many: boolean) {
     if (e.t === 'name' || e.t === 'attr' || e.t === 'index') return
     if (many && (e.t === 'tuple' || e.t === 'list')) { e.items.forEach(x => this.check(x.t === 'star' ? x.e : x, true)); return }
-    this.fail('cannot assign to this expression. Did you mean == ?')
+    const what = e.t === 'num' || e.t === 'str' || e.t === 'bytes' ? 'literal' : e.t === 'const' ? (e.v === null ? 'None' : e.v ? 'True' : 'False') : e.t === 'call' ? 'function call' : e.t === 'cmp' ? 'comparison' : e.t === 'fstr' ? 'f-string expression' : e.t === 'if' ? 'conditional expression' : e.t === 'lambda' ? 'lambda' : 'expression'
+    this.fail(e.t === 'const' ? `cannot assign to ${what}` : `cannot assign to ${what} here. Maybe you meant '==' instead of '='?`)
   }
+  private posOnly = 0
   params(end: string): Param[] {
     const out: Param[] = []
+    let pos = 0
     let kind: 'pos' | 'kw' = 'pos'
     while (!this.is(end)) {
       if (this.eat('**')) out.push({ name: this.name(), def: null, kind: 'dstar' })
       else if (this.eat('*')) { if (!this.is(',')) out.push({ name: this.name(), def: null, kind: 'star' }); kind = 'kw' }
-      else if (this.eat('/')) { /* positional-only marker */ }
+      else if (this.eat('/')) pos = out.length
       else {
         const name = this.name()
         if (end === ')' && this.eat(':')) this.expr()
-        out.push({ name, def: this.eat('=') ? this.expr() : null, kind })
+        const def = this.eat('=') ? this.expr() : null
+        if (!def && kind === 'pos' && out.some(p => p.kind === 'pos' && p.def)) this.fail('parameter without a default follows parameter with a default')
+        if (out.some(p => p.name === name)) this.fail(`duplicate argument '${name}' in function definition`)
+        out.push({ name, def, kind })
       }
       if (!this.eat(',')) break
     }
+    this.posOnly = pos
     return out
   }
   targets(): Expr {
@@ -326,14 +421,16 @@ class Parser {
     return this.expr()
   }
   expr(): Expr {
+    if (this.is('await')) this.fail('async and await are not available in this Python')
     if (this.is('yield')) {
+      if (this.gens.length < 2) this.fail("'yield' outside function")
       this.i++; this.gens[this.gens.length - 1] = true
       if (this.eat('from')) return { t: 'yield', e: this.expr(), from: true }
       return { t: 'yield', e: this.p.k === 'nl' || this.is(')') ? null : this.exprList(), from: false }
     }
     if (this.eat('lambda')) { const params = this.params(':'); this.need(':'); return { t: 'lambda', params, body: this.expr() } }
     const a = this.or()
-    if (this.is('if')) { this.i++; const c = this.or(); this.need('else'); return { t: 'if', c, a, b: this.expr() } }
+    if (this.is('if')) { this.i++; const c = this.or(); if (!this.eat('else')) this.fail("expected 'else' after 'if' expression"); return { t: 'if', c, a, b: this.expr() } }
     return a
   }
   or(): Expr { let a = this.and(); while (this.eat('or')) a = { t: 'bool', op: 'or', a, b: this.and() }; return a }
@@ -423,7 +520,7 @@ class Parser {
     if (t.k === 'name') {
       if (t.v === 'None') { this.i++; return { t: 'const', v: null } }
       if (t.v === 'True' || t.v === 'False') { this.i++; return { t: 'const', v: t.v === 'True' } }
-      if (KEYWORDS.has(t.v)) this.fail(`'${t.v}' cannot be used here`)
+      if (KEYWORDS.has(t.v)) this.fail(['else', 'elif', 'except', 'finally'].includes(t.v) ? `'${t.v}' has no matching block above it. Check the indentation` : `'${t.v}' cannot be used here`)
       this.i++
       return { t: 'name', id: t.v, line: t.line }
     }
@@ -471,7 +568,7 @@ class Parser {
     if (items.length && !this.eat(',')) { this.need('}'); return { t: 'dict', items } }
     while (!this.is('}')) {
       if (this.eat('**')) items.push([null, this.bitor()])
-      else { const k = this.expr(); this.need(':'); items.push([k, this.expr()]) }
+      else { const k = this.expr(); if (!this.eat(':')) this.fail("':' expected after dictionary key"); items.push([k, this.expr()]) }
       if (!this.eat(',')) break
     }
     this.need('}')

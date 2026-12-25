@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation, useNavigationType } from 'react-route
 import Overview from './pages/Overview'
 import Shell from './ui/Shell'
 
+const Studio = lazy(() => import('./pages/Studio'))
 const Topics = lazy(() => import('./pages/Topics')), Simulator = lazy(() => import('./pages/Simulator')), Lesson = lazy(() => import('./pages/Lesson')), Evaluations = lazy(() => import('./pages/Evaluations')), Benchmarks = lazy(() => import('./pages/Benchmarks')), Failures = lazy(() => import('./pages/Failures')), Capacity = lazy(() => import('./pages/Capacity')), Projects = lazy(() => import('./pages/Projects')), Reviews = lazy(() => import('./pages/Reviews')), Analytics = lazy(() => import('./pages/Analytics')), Playground = lazy(() => import('./pages/Playground')), Settings = lazy(() => import('./pages/Settings'))
 
 function ScrollToTop() {
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/evaluations" element={<Evaluations />} />
         <Route path="/benchmarks" element={<Benchmarks />} />
         <Route path="/failures" element={<Failures />} />
+        <Route path="/studio" element={<Studio />} />
         <Route path="/capacity" element={<Capacity />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/reviews" element={<Reviews />} />

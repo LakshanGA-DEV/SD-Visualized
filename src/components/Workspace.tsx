@@ -1,28 +1,33 @@
 // Runs a Python script in the worker and plays it step by step: picture, note, code, variables, call stack and output.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { explain } from '../engine/explain'
+import { nextValue, sameValue } from '../engine/practice'
 import { readSource, isLiteral } from '../engine/source'
-import type { Input, Mode, Trace } from '../engine/types'
+import type { Frame, Input, Mode, Trace } from '../engine/types'
+import type { World } from '../py/interp'
 import { useStore } from '../store'
 import { PanelView } from '../viz/Panels'
 import { engine, Superseded } from '../worker/client'
 import { Running } from './Code'
 import { Inline } from './Markdown'
 
-export function useRun(text: string, values: Record<string, string>, mode: Mode) {
-  const [trace, setTrace] = useState<Trace | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(true), key = JSON.stringify(values)
+export function useRun(text: string, values: Record<string, string>, mode: Mode, world?: World) {
+  const [trace, setTrace] = useState<Trace | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(true), key = JSON.stringify([values, world])
   useEffect(() => {
     if (!text) return
     let live = true
     setBusy(true)
-    engine.run(text, JSON.parse(key), mode).then(t => { if (live) { setTrace(t); setError(''); setBusy(false) } }, (e: Error) => { if (live && !(e instanceof Superseded)) { setError(e.message); setBusy(false) } })
+    const [v, w] = JSON.parse(key)
+    engine.run(text, v, mode, w ?? undefined).then(t => { if (live) { setTrace(t); setError(''); setBusy(false) } }, (e: Error) => { if (live && !(e instanceof Superseded)) { setError(e.message); setBusy(false) } })
     return () => { live = false }
   }, [text, key, mode])
   return { trace, error, busy }
 }
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-export function usePlayer(trace: Trace | null, auto: boolean) {
+/** `fromRef`: after an answer to input() the program runs again, and the player goes on where it stopped. */
+export function usePlayer(trace: Trace | null, auto: boolean, fromRef?: { current: number }) {
   const n = trace?.frames.length ?? 0, [i, setI] = useState(0), [on, setOn] = useState(false), speed = useStore(s => s.speed), first = useRef(true)
-  useEffect(() => { if (!trace) return; setI(0); setOn(auto && first.current && !reduced()); first.current = false }, [trace, auto])
+  useEffect(() => { if (!trace) return; const back = fromRef?.current ?? -1; if (fromRef) fromRef.current = -1; setI(Math.max(0, Math.min(back, trace.frames.length - 1))); setOn((back >= 0 || (auto && first.current)) && !reduced()); first.current = false }, [trace, auto, fromRef])
   useEffect(() => { if (!on) return; if (i >= n - 1) { setOn(false); return } const t = setTimeout(() => setI(v => Math.min(n - 1, v + 1)), 1700 / speed); return () => clearTimeout(t) }, [on, i, n, speed])
   const go = useCallback((v: number) => { setOn(false); setI(Math.max(0, Math.min(n - 1, v))) }, [n])
   const toggle = useCallback(() => setOn(o => { if (!o && i >= n - 1) setI(0); return !o }), [i, n])
@@ -74,10 +79,32 @@ function TextIn({ id, label, value, onSet }: { id: string; label: string; value:
   return <label className="in text" htmlFor={id}><span>{label}</span><input id={id} type="text" value={t} aria-invalid={bad} aria-describedby={bad ? `${id}-e` : undefined} onChange={e => setT(e.target.value)} onBlur={done} onKeyDown={e => { if (e.key === 'Enter') done() }} />{bad && <em id={`${id}-e`} role="alert">Write it like this: {show(value)}</em>}</label>
 }
 
+/** The program has reached input(). */
+function Ask({ text, busy, onAnswer }: { text: string; busy: boolean; onAnswer: (t: string) => void }) {
+  const [t, setT] = useState('')
+  return <form className="askin" onSubmit={e => { e.preventDefault(); if (!busy) onAnswer(t) }}><label>{text.trim() || 'The program waits for a line from you'}<input type="text" autoComplete="off" autoCapitalize="off" value={t} onChange={e => setT(e.target.value)} /></label><button className="btn primary" disabled={busy}>Send</button></form>
+}
+/** Asks for the next value before it is shown. */
+function Guess({ trace, pl }: { trace: Trace; pl: Player }) {
+  const [on, setOn] = useState(false), [t, setT] = useState(''), [score, setScore] = useState([0, 0]), [last, setLast] = useState<{ ok: boolean; name: string; answer: string; said: string; at: number } | null>(null), now: Frame | undefined = trace.frames[pl.i], next = trace.frames[pl.i + 1], q = on && !pl.on ? nextValue(now, next) : null
+  useEffect(() => { setScore([0, 0]); setLast(null) }, [trace])
+  useEffect(() => setT(''), [pl.i])
+  if (trace.frames.length < 4) return null
+  const check = () => { if (!q || !t.trim()) return; const ok = sameValue(t, q.answer); setScore([score[0] + +ok, score[1] + 1]); setLast({ ok, ...q, said: t.trim(), at: pl.i + 1 }); pl.go(pl.i + 1) }
+  return (
+    <div className="guess">
+      <div className="row between"><button className="btn ghost sm" role="switch" aria-checked={on} onClick={() => setOn(!on)}>Guess the next value: {on ? 'on' : 'off'}</button>{on && score[1] > 0 && <span className="soft">{score[0]} of {score[1]} right</span>}</div>
+      {on && last && last.at === pl.i && <p role="status" className={last.ok ? 'up' : 'dn'}>{last.ok ? `Right, ${last.name} is ${last.answer}.` : `${last.name} is ${last.answer}. You said ${last.said}.`}</p>}
+      {on && (q ? <form className="askin" onSubmit={e => { e.preventDefault(); check() }}><label><span>The next step is line {next.line}: <code>{trace.code[next.line - 1]?.trim()}</code>. What will <code>{q.name}</code> be?</span><input type="text" autoComplete="off" autoCapitalize="off" spellCheck={false} value={t} onChange={e => setT(e.target.value)} /></label><button className="btn primary" disabled={!t.trim()}>Check</button></form> : <p className="soft">{pl.on ? 'Pause to guess.' : pl.i >= pl.n - 1 ? 'That was the last step.' : 'No single value changes in the next step. Go one step further.'}</p>)}
+    </div>
+  )
+}
+
 const SIZES: Record<number, string> = { 1: 'n1', 2: 'n2', 3: 'n3', 4: 'n4' }
-export interface WorkspaceProps { title: string; script: string; values: Record<string, string>; onValues?: (v: Record<string, string>) => void; auto?: boolean; onEnd?: () => void; keys?: boolean; stacked?: boolean }
-export default function Workspace({ title, script, values, onValues, auto = true, onEnd, keys = true, stacked }: WorkspaceProps) {
-  const mode = useStore(s => s.mode), set = useStore(s => s.set), { trace, error, busy } = useRun(script, values, mode), pl = usePlayer(trace, auto), inputs = useMemo(() => readSource(script).inputs, [script]), hasNotes = useMemo(() => /#: /.test(script), [script])
+export interface WorkspaceProps { title: string; script: string; values: Record<string, string>; onValues?: (v: Record<string, string>) => void; auto?: boolean; onEnd?: () => void; keys?: boolean; stacked?: boolean; /** your own program: input() works, and random numbers differ from run to run */ own?: boolean }
+export default function Workspace({ title, script, values, onValues, auto = true, onEnd, keys = true, stacked, own }: WorkspaceProps) {
+  const [typed, setTyped] = useState<string[]>([]), [entropy] = useState(() => Math.floor(Math.random() * 2 ** 31)), fromRef = useRef(-1), world = useMemo(() => (own ? { stdin: typed, entropy } : undefined), [own, typed, entropy])
+  const mode = useStore(s => s.mode), set = useStore(s => s.set), { trace, error, busy } = useRun(script, values, mode, world), pl = usePlayer(trace, auto, fromRef), inputs = useMemo(() => readSource(script).inputs, [script]), hasNotes = useMemo(() => /#: /.test(script), [script])
   const box = useRef<HTMLElement>(null), [full, setFull] = useState(false), f = trace?.frames[pl.i], prev = trace?.frames[pl.i - 1], end = useRef(onEnd)
   useEffect(() => { end.current = onEnd })
   useEffect(() => { if (trace && !trace.error && trace.frames.length > 3 && pl.i === trace.frames.length - 1) end.current?.() }, [trace, pl.i])
@@ -92,7 +119,8 @@ export default function Workspace({ title, script, values, onValues, auto = true
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [keys, pl])
-  const was = new Map(prev?.vars ?? [])
+  const words = useMemo(() => explain(trace?.code.join('\n') ?? ''), [trace?.code]), say = f && words.get(f.line), was = new Map(prev?.vars ?? [])
+  const answer = (t: string) => { fromRef.current = pl.n - 1; setTyped([...typed, t]) }, again = () => { fromRef.current = -1; setTyped([]) }
   return (
     <div className={`work${stacked ? ' stacked' : ''}`}>
       {onValues && <Inputs inputs={inputs} values={values} onChange={onValues} />}
@@ -106,11 +134,14 @@ export default function Workspace({ title, script, values, onValues, auto = true
           {error ? <p className="note bad" role="alert">{error}</p> : f && trace ? <>
             <p className={`note${f.kind === 'error' ? ' bad' : ''}`} aria-live={pl.on ? 'off' : 'polite'}><i>{pl.i + 1}</i><span><Inline text={f.note || ' '} /></span></p>
             <div className={`panels ${SIZES[Math.min(4, f.panels.length)] ?? ''}`}>{f.panels.length ? f.panels.map((p, k) => <PanelView key={k} p={p} />) : <div className="nopic"><p>This program has no picture. Follow the code, the variables and the output.</p></div>}</div>
+            {trace.ask !== undefined && pl.i === pl.n - 1 && <Ask key={typed.length} text={trace.ask} busy={busy} onAnswer={answer} />}
+            <Guess trace={trace} pl={pl} />
             <Bar pl={pl} />
+            {typed.length > 0 && <p className="typed">You typed: {typed.map((t, k) => <code key={k}>{t || 'an empty line'}</code>)}<button className="btn ghost sm" onClick={again}>Start again</button></p>}
           </> : <div className="wait" aria-hidden="true"><span className="loading" /></div>}
         </section>
         <aside className="side" aria-label="Code and variables">
-          <div className="card codecard"><div className="card-h"><b>Code</b><span>gold = the line that just ran</span></div>{trace && f ? <Running code={trace.code} line={f.line} bad={f.kind === 'error'} /> : <div className="wait" />}</div>
+          <div className="card codecard"><div className="card-h"><b>Code</b><span>gold = the line that just ran</span></div>{trace && f ? <Running code={trace.code} line={f.line} bad={f.kind === 'error'} /> : <div className="wait" />}{say && <p className="words"><b>In plain words</b> <Inline text={say} /></p>}</div>
           <div className="card varcard" tabIndex={0} role="region" aria-label="Variables"><div className="card-h"><b>Variables</b><span>{f && f.stack.length ? <>in {f.stack.length > 4 ? '… ' : ''}{f.stack.slice(-4).map((s, i) => <code key={i}>{s}()</code>)}</> : 'main program'}</span></div>
             {f?.vars.length ? <table className="vars"><tbody>{f.vars.map(([k, v]) => <tr key={k} className={was.get(k) !== v ? 'new' : ''}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table> : <p className="empty">No variables yet.</p>}</div>
           <div className="card outcard"><div className="card-h"><b>Output</b><span>what print() wrote so far</span></div><pre className="out" tabIndex={0}>{trace && f ? trace.out.slice(0, f.out) || ' ' : ' '}</pre></div>

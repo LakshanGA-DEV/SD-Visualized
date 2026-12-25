@@ -1,5 +1,5 @@
 // Runs a lesson or your own program and records what happens at every step.
-import { PyFn, Program, type Env, type Lookup, type StepKind, type Tracer } from '../py/interp'
+import { PyFn, Program, type Env, type Lookup, type StepKind, type Tracer, type World } from '../py/interp'
 import type { FPart } from '../py/parse'
 import { F, isNum, num, raise, state } from '../py/values'
 import { readSource, withInputs, type Source } from './source'
@@ -16,6 +16,8 @@ class Recorder implements Tracer {
   calls: CallNode[] = []
   private stack: Call[] = []
   private muted = false
+  /** the running functions at the moment something went wrong, before they are all left */
+  private broken: Call[] | null = null
   private value: any = null
   private act: Active = { nodes: new Map(), edges: [] }
   private views: View[] = []
@@ -46,12 +48,14 @@ class Recorder implements Tracer {
   }
   leave(value: any, failed: boolean) {
     if (this.muted) return
+    this.broken = failed ? this.broken ?? [...this.stack] : null
     const c = this.stack.pop()
     if (c && this.track.has(c.fn.name) && c.node >= 0 && this.calls[c.node]) { const n = this.calls[c.node]; n.open = false; n.ret = failed ? 'error' : value === null ? '' : plain(value, 14); if (!n.ret) n.ret = null }
   }
   step(line: number, env: Env, kind: StepKind, value: any) {
     if (this.muted) return
     this.steps++
+    this.broken = null
     if (this.stack[this.stack.length - 1]?.quiet) return
     const n = this.notes.get(line), no = (kind === 'test' && !value) || kind === 'end'
     if (n ? no && !n.no && (this.mode === 'key' || kind === 'end') : this.mode === 'key') return
@@ -77,6 +81,7 @@ class Recorder implements Tracer {
   }
   private auto(line: number, kind: StepKind, v: any): string {
     const code = (this.src.shown[this.src.map[line] - 1] ?? '').trim()
+    if (kind === 'test' && code.startsWith('case')) return `\`${code.replace(/:\s*$/, '')}\` ${v ? '**fits**' : 'does not fit'}`
     if (kind === 'test') return `\`${code.replace(/^(if|elif|while)\s+|:.*$/g, '')}\` is **${v ? 'True' : 'False'}**`
     if (kind === 'loop') return `Next in the loop: \`${/^for\s+(.+?)\s+in\b/.exec(code)?.[1] ?? 'item'}\` = \`${short(v, 40)}\``
     if (kind === 'return') return code.startsWith('yield') ? `Hand out \`${short(v, 50)}\` and pause here` : `Return \`${short(v, 50)}\``
@@ -93,29 +98,30 @@ class Recorder implements Tracer {
     })
     this.frames.push({ line: this.src.map[line] ?? 0, note, kind, vars: variables(env.vars), stack: this.stack.filter(c => !c.quiet).map(c => c.fn.name), panels, out: this.p.out.length })
   }
-  finish(error: Trace['error']) {
+  finish(error: Trace['error'], ask?: { line: number; text: string }) {
     this.quietly(() => {
-      if (!error || !this.stack.length) this.stack = []
+      this.stack = error || ask ? this.broken ?? this.stack : []
       this.act = { nodes: new Map(), edges: [] }
       const g = this.p.globals
-      if (error) this.push(error.line, `**${error.type}**: ${error.message}`, 'error', g)
+      if (ask) this.push(ask.line, ask.text ? `The program asks: **${ask.text.trim()}**` : 'The program waits for your input.', 'end', this.stack[this.stack.length - 1]?.env ?? g)
+      else if (error) this.push(error.line, `**${error.type}**: ${error.message}`, 'error', this.stack[this.stack.length - 1]?.env ?? g)
       else this.push(0, this.truncated ? 'The program has finished. The later steps are not shown because there were too many.' : 'The program has finished.', 'end', g)
     })
   }
 }
 const safe = (f: () => string) => { try { return f() } catch { return '…' } }
 
-export function runSource(text: string, values: Record<string, string> = {}, mode: Mode = 'key'): Trace {
-  const t0 = performance.now(), src = readSource(withInputs(text, values)), p = new Program()
+export function runSource(text: string, values: Record<string, string> = {}, mode: Mode = 'key', world: World = {}): Trace {
+  const t0 = performance.now(), src = readSource(withInputs(text, values)), p = new Program(world)
   const m: Mode = src.notes.size ? mode : 'all'
   let rec: Recorder
   try { rec = new Recorder(p, src, m) } catch (e) {
     const err = { type: 'SyntaxError', message: e instanceof Error ? e.message : String(e), line: 0 }
     return { frames: [{ line: 0, note: `**${err.type}**: ${err.message}`, kind: 'error', vars: [], stack: [], panels: [], out: 0 }], code: src.shown, out: '', error: err, steps: 0, truncated: false, ms: 0 }
   }
-  const error = p.run(src.text, rec, 2e6)
-  rec.finish(error)
-  return { frames: rec.frames, code: src.shown, out: p.out, error: error && { ...error, line: src.map[error.line] ?? 0 }, steps: rec.steps, truncated: rec.truncated, ms: performance.now() - t0 }
+  const stop = p.run(src.text, rec, 2e6), ask = stop?.ask, error = ask === undefined ? stop : null
+  rec.finish(error, ask === undefined ? undefined : { line: stop!.line, text: ask })
+  return { frames: rec.frames, code: src.shown, out: p.out, error: error && { ...error, line: src.map[error.line] ?? 0 }, steps: rec.steps, truncated: rec.truncated, ms: performance.now() - t0, ask }
 }
 /** Runs without recording: for tests, sweeps and exercises. */
 export function runPlain(text: string, limit = 2e6) { const p = new Program(), error = p.run(text, null, limit); return { p, out: p.out, error } }
