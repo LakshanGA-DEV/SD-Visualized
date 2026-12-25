@@ -1,0 +1,81 @@
+P(x=3, y=2.5, tags=['a']) 7.5 True
+[Q(a=1, b='y'), Q(a=2, b='z')] 5
+[1, 2, 3] Node(1) 3 True 1
+Rex says woof
+caught no sound NotImplementedError NotImplementedError('no sound')
+bad 7 True
+fin
+IndexError | list index out of range
+KeyError | 'q'
+ZeroDivisionError | division by zero
+ZeroDivisionError | integer division or modulo by zero
+ZeroDivisionError | integer modulo by zero
+ValueError | invalid literal for int() with base 10: 'x'
+TypeError | can only concatenate str (not "int") to str
+TypeError | unsupported operand type(s) for +: 'int' and 'str'
+AttributeError | 'NoneType' object has no attribute 'x'
+IndexError | pop from empty list
+IndexError | pop from an empty deque
+TypeError | unhashable type: 'list'
+ValueError | math domain error
+StopIteration | 
+NameError | name 'undefined_name' is not defined
+IndexError | tuple index out of range
+ValueError | substring not found
+ValueError | list.remove(x): x not in list
+ValueError | min() iterable argument is empty
+TypeError | '<' not supported between instances of 'int' and 'str'
+TypeError | object of type 'int' has no len()
+TypeError | 'int' object is not callable
+ValueError | could not convert string to float: 'abc'
+(1, 2, (), 3, {}) (1, 5, (6, 7), 8, {'z': 9}) (1, 2, (), 4, {})
+TypeError | f() missing 1 required positional argument: 'a'
+TypeError | Dog.__init__() missing 1 required positional argument: 'name'
+TypeError | P.__init__() missing 1 required positional argument: 'x'
+AttributeError | 'Node' object has no attribute 'make2'
+0 500 [1, 2]
+2
+[1, 2, 3, 4, 5]
+0.30000000000000004 1e+16 1e-05 0.3333333333333333 2.0 1e+22 123456789.123 inf -0.0 5e-324 1.5e+300 1e+17
+2 0 1.0 2.67 -2 1200 3.142 0.12
+3.14 0.12 00042 1,234,567 25.6% 0xff 11111111     hi|hi    |  hi  | -5 +3 1.000e+10 0.0001234 1.23457e+06 12 True None    1.5 ***x*** 1,234.50
+       abc 3+4=7   'q' [1, 2] {x}
+3 -4 1 2 -2 1024 1267650600228229401496703205376 0.5 3.0 0.5 33333333333333333333 2 1099511627776 240 -1 6 -6
+[3, 2, 1] ell llo [0, 0, 0] (1, 2) abab [2, 5] [3, 4]
+[9, 7, 5, 4, 1] 1 1
+[('i', 4), ('s', 4)] Counter({'a': 2, 'b': 1}) 0 Counter({'a': 1, 'b': 1}) Counter({'a': 2, 'b': 2})
+defaultdict(<class 'list'>, {'a': [1]}) {'a': [1]} None
+OrderedDict({'a': 1}) ('b', 2) [('a', 1)]
+Pt(x=1, y=2) 3 Pt(x=5, y=2) (1, 2)
+[1, 3, 8, 5] 0 [1, 3, 8, 5] [8, 5] [(1, 'a'), (2, 'b')]
+1 3
+0.6394267984578837 4 c [35, 31, 28, 17, 94] 1.1024951761715074 -0.07358145350888119 0.44640004561922236 0 [1, 3, 3, 1]
+[2, 1, 0, 7, 4, 6, 5, 3] 307473554860 0.23796462709189137 957
+ba7816bf8f01cfea 907060870 312 b60090e30522
+{"a": [1, 2.0, null, true], "b": {"c": "\u00e9\n"}} {
+  "a": 2,
+  "b": 1
+} {'x': [1, 2.5, 'y', None]} [1,2]
+2880067194370816120 CacheInfo(hits=88, misses=91, maxsize=None, currsize=91)
+[(1, 2), (1, 3), (2, 3)] [('a', 'b'), ('b', 'a')] [1, 3, 6] [5, 6, 7] [(0, 0), (0, 1), (1, 0), (1, 1)] [1, 2] [('a', ['a', 'a']), ('b', ['b', 'b'])]
+['a', 'b', '', 'c'] ['x', 'y'] ABC ('a', '-', 'b') 1x2 Hello World -1 a-bX 007 ab	c 😀 6 b'h\xc3\xa9llo\xf0\x9f\x98\x80' c3a9 é 1-a-2.50
+[1, 2, 3] True True frozenset({1}) set() ['c', 'b', 'a'] [(1, 'b'), (1, 'a')]
+1 [2, 3] 4
+1 2 3
+[0, 0, 0, 2, 0, 2] {'a': 1, 'b': 2} {0, 1} 10 True True
+<class 'int'> str <class '__main__.P'> True True True True True True True 4
+walrus 4
+for-else 2
+{'a': [1, {2: 3}]} abc 1 5 -1 3 (3, 2) 4 0b101 0xff a 97 1.0 [1, 2]
+1000000 5 1000.0 0.5 it's it's say "hi" a\b \n multi
+line ab  True 3 -3 3.0 6 10 True 2432902008176640000 3.141592653589793
+deep: maximum recursion depth exceeded
+2 True 1 True [1, 2, 1, 2] True [1, 2]
+in
+out ValueError
+[0, 1, 2, 'a', 'b'] {'a': 1, 'b': 2} (1, 2)
+1-2-3!
+'a\nb' 1.0 [1.0, 'a', None] (1,) {} {'a': (1, 2)}
+AE nope
+5 24 ['1', '2'] [1, 2] [(1, 'a'), (2, 'b')] [(1, 'a'), (2, 'b')] [2, 1]
+-3 255 42 2.5 [1, 'a'] ['a', 'b', 'c'] (1,) True True 10000000000000000000 4.5 1.4142135623730951 1.0 1e+100 1e-10 12345678901234567890
