@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- A landing page at `/landing.html`, linked from the footer.
+
 ## 1.1.0: write it yourself
 
 ### New

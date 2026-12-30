@@ -56,7 +56,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className="main">
         <div className="tools"><button className="round burger" aria-label="Open the menu" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}><Icon name="menu" size={23} /></button><Link to="/" className="mini" aria-label="Overview"><Mark size={36} /></Link><span className="grow" /><button className="round" aria-label="Search, Ctrl K" onClick={() => setFind(true)}><Icon name="search" size={22} /></button><Bell /></div>
         <main id="main" tabIndex={-1}>{children}</main>
-        <footer className="foot">Your progress is stored only in this browser. Save a backup in the <Link to="/settings">settings</Link>.</footer>
+        <footer className="foot">Your progress is stored only in this browser. Save a backup in the <Link to="/settings">settings</Link>. <a href="landing.html" style={{ textDecoration: 'underline' }}>About this app</a></footer>
       </div>
       <Palette open={find} close={() => setFind(false)} />
     </div>
